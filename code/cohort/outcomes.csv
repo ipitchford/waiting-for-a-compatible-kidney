@@ -1,0 +1,17 @@
+id,arm,event,time
+P1,A,matched,0
+P1,B,matched,0
+P2,A,open,12
+P2,B,matched,6
+P3,A,open,12
+P3,B,matched,8
+P4,A,withdrawn,6
+P4,B,matched,5
+P5,A,matched,0
+P5,B,matched,0
+P6,A,matched,3
+P6,B,matched,3
+P7,A,matched,5
+P7,B,withdrawn,9
+P8,A,open,13
+P8,B,open,13

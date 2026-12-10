@@ -1,0 +1,28 @@
+name: verify
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      OMP_NUM_THREADS: "1"
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Digests
+        run: sha256sum -c SHA256SUMS
+      - name: Every default check (standard library; recorded outputs compared exactly or to relative 1e-9)
+        working-directory: code
+        run: |
+          set -o pipefail
+          python -B run_all.py --threads 1 | tee /tmp/run_all.log
+          test "$(tail -n 1 /tmp/run_all.log)" = "PASS"

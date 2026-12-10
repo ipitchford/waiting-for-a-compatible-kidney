@@ -1,0 +1,21 @@
+# Glasgow graph replay design • 10 December 2026
+
+Written in this research session after inspecting the schema, one instance per family and the archive directory, before examining any outcomes of the dynamic replay. This is an internal plan, with no third-party timestamp. The separate cycle-packing calculation answers a different question.
+
+## Corpus and unit
+
+Use all 4,480 JSON instances in the seven generator folders, excluding config.json. Take each file as a distinct benchmark case. Do not presume statistical independence between cases, generators or populations. Record membership, file hashes, graph sizes, missing fields, unusual edges, extra donors and zero-degree patients. Use only listed directed matches between different pairs. Omitted matches arrays mean no listed edges. Treat these as eligibility in the file, without attributing a cause. Check donor sources and paired links directly. For the main replay select one donor per patient uniformly from linked donors independently by permutation replicate. Omit altruists and extra donors. Retain all patients, including those with no listed incoming edge. If schema violations arise, report them and the resolution before analysing outcomes.
+
+## Paired design
+
+Run Unpaired from empty in independent pseudorandom permutations of all patients. Use eight permutations per graph for the primary comparison and the same streams of arrivals and chosen donors within each triplet. A patient is in the priority group when the file's calculated panel reactive antibody value (cPRA on the 0–1 scale) is at least 0.95. This is a simulation convention. Each arriving donor serves a compatible waiting priority patient first, otherwise another compatible patient. Compare longest waiting, uniform choice among eligible individuals and most recent arrival within each class. An incoming patient selects a uniformly random compatible waiting donor. Neither side can use its own pair. For coupling use the same random fractional rank for each decision across rules. There are no exits before the end other than matches. Preserve edge direction. No edge score enters this analysis.
+
+## Endpoints
+
+The whole stream is observed at the end of the last arrival. Include immediate matches at zero and unmatched patients at their elapsed duration. Express time in fractions of the number of arrivals in that graph. Report the match fraction, mean wait among matched, mean accrued wait over all entrants, unmatched waiting days in model units per entrant, and mean excess over a quarter stream per entrant. Record how often choosing the longest waiting versus uniform raises conditional mean delay and lowers excess. Also show all sign combinations, count changes and generator-specific comparisons. Verify the accounting decomposition exactly using integer event indices. The full-stream stop gives unequal potential follow-up. Separately follow the first N−floor(N/2) arrivals for exactly floor(N/2) subsequent arrivals each. Report their restricted means, match fractions and late burdens. These are synthetic observation windows, not calendar months.
+
+## Checks and sensitivity
+
+Use equal weights across case files, and equal weights across replicates within files for primary averages. Give pooled entrant-weighted summaries as a check. Summarise variation across permutations and generators with no inferential interval treating the corpus as a random population. Re-run one permutation per file with cPRA cutoffs 0.90 and 0.99, and on a subset of the pool restricted to those with one paired donor, removing the other pairs. Report sensitivities alongside the primary design. A count-invariant control uses independent compatible ranks within each class with class-specific rates estimated from the projected graph and common rank draws. It must preserve counts at each step, demonstrate the expected delay ordering, and check that reversing temporal priority reverses its direction. The control deliberately imposes exchangeability. It cannot validate that assumption for the underlying graphs.
+
+This exercise tests mathematical portability and measurement under a synthetic model. It is not a reconstruction of a national matching scheme or a clinical effect.

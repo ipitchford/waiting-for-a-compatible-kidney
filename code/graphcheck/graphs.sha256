@@ -1,0 +1,8 @@
+# SHA-256 of derived/graphs.gz, the projection written by
+#   python3 -B extract.py /path/to/instances.zip derived
+# from the University of Glasgow archive (https://doi.org/10.5525/gla.researchdata.1213;
+# archive SHA-256 pinned in extract.py). The file is not redistributed here.
+# The decompressed digest is the authoritative check; the gz digest can differ
+# if another zlib version compresses the same bytes differently.
+af97dbd8b90856a76fde0f7f2d744ad0415e4f009ddf7df4c12351c277b6d856  graphs (decompressed, 35204932 bytes)
+088c3864a905c2c8a7c7b88963768c0c297af02742deb8103cc5df8c9248a8d7  graphs.gz (13337022 bytes, as used for the recorded replay)

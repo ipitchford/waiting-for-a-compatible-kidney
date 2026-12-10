@@ -1,0 +1,1016 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,lmodern,booktabs,graphicx}\usepackage[expansion=false]{microtype}
+\usepackage[margin=25mm,top=26mm,bottom=26mm,headheight=15pt]{geometry}
+\usepackage{xcolor,fancyhdr,enumitem,titlesec,hyperref}\graphicspath{{figures/}}
+\definecolor{plum}{HTML}{51284B}\definecolor{pine}{HTML}{006C62}\definecolor{ink}{HTML}{232432}
+\hypersetup{colorlinks=true,linkcolor=pine,urlcolor=pine,citecolor=pine,pdftitle={Waiting for a compatible kidney: when mean waits and deadline risks disagree},pdfauthor={Anonymous}}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small\sffamily\color{pine}STOCHASTIC MODELS \quad / \quad KIDNEY EXCHANGE}
+\fancyfoot[L]{\small\sffamily Waiting for a compatible kidney}
+\fancyfoot[R]{\small\sffamily\thepage}
+\renewcommand\headrulewidth{.3pt}
+\titleformat{\section}{\large\sffamily\bfseries\color{plum}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\normalsize\sffamily\bfseries\color{pine}}{\thesubsection}{.6em}{}
+\titlespacing{\section}{0pt}{2.4ex}{1ex}\titlespacing{\subsection}{0pt}{1.8ex}{.6ex}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4.5pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{2em}\setlist{nosep,leftmargin=1.5em}
+\newtheorem{thm}{Theorem}[section]\newtheorem{lem}[thm]{Lemma}\newtheorem{prop}[thm]{Proposition}\newtheorem{cor}[thm]{Corollary}
+\theoremstyle{remark}\newtheorem{rem}[thm]{Remark}
+\newcommand{\E}{\mathbb E}\newcommand{\Pp}{\mathbb P}
+\newcommand{\V}{\operatorname{Var}}\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\ind}{\mathbf1}\newcommand{\mc}{\mathcal}
+\newcommand{\m}{\mathsf M}\newcommand{\vp}{\mathsf V}
+\newcommand{\la}{\lambda}\newcommand{\ee}{\varepsilon}
+\newcommand{\tight}{\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}}
+\newcommand{\signpost}[1]{\textit{#1}\par}
+\begin{document}\color{ink}\raggedbottom\tight
+{\fontsize{24}{29}\selectfont\bfseries\color{plum} Waiting for a compatible kidney\par}
+\vspace{1mm}
+{\Large\sffamily\color{pine}When mean waits and deadline risks disagree\par}
+\vspace{2mm}
+{\sffamily Anonymous \quad$\cdot$\quad Version 0.1.0 \quad$\cdot$\quad December 2026}
+\par{\sffamily\small DOI \url{https://doi.org/10.5281/zenodo.25068400}}
+\vspace{3mm}
+
+\textbf{Abstract.}
+A kidney exchange lets a patient with a willing but incompatible donor receive a kidney from another donor. We compare two published exchange mechanisms in a standard model with random compatibilities: a chain started by bridge donors (\emph{Chain}) and unpaired exchange, in which a donor may give before or after the paired patient receives (\emph{Unpaired}). First, we prove the conjecture of Akbarpour, Combe, He, Hiller, Shimer and Tercieux (2025) that their limiting ratio of mean waits, Chain divided by Unpaired, $-\log(1-\lambda)/\log(1+\lambda)$ for a hard-to-match share $\lambda$, also holds when easy-to-match patients are compatible only with a fixed probability below one. We add finite bounds, the bridge count at which the means tie and the limiting distribution of individual waits. Second, we show that the mean does not settle the comparison at every deadline. When easy matches are certain and both mechanisms serve the longest-waiting compatible patient, two scalar comparisons classify the whole pair of survival curves: they cross at most once, at most one bridge count gives a crossing, and once Chain wins on mean hard wait one more bridge suffices at every deadline. For small hard compatibility that extra bridge is needed for an asymptotic fraction $\lambda(2+\lambda)/[2(1+\lambda)^2]$ of compatibility levels. With imperfect easy matches the hard waiting risk rises under Chain and falls under Unpaired, and an existing single crossing persists when easy compatibility is close enough to one; a numerical search found no second crossing elsewhere, but the general case remains unproved. Third, the summary a programme reports can reverse a priority comparison. Serving the longest-waiting compatible patient minimises the time spent beyond every deadline, yet it maximises the mean wait among those matched and can raise the share who pass a deadline. In a replay on published synthetic compatibility graphs, switching to longest-waiting priority raised the mean wait among those matched and lowered the time beyond a deadline together in 98.5\% of 35,840 paired arrival streams for all entrants, but in only 54.1\% for a highly sensitised group. All results concern mathematical models and synthetic data. None estimates an effect on real patients.
+
+\vspace{1mm}
+{\small\textbf{Status.} AI-assisted research, internally checked, not peer reviewed and not formalised. Text CC0-1.0; code MIT; adapted graph data CC BY 4.0 (Appendix~\ref{repro}).}
+
+\section{Introduction}\label{intro}
+\signpost{This section explains the problem without technical notation, states the answers in words, and says what was known before and what is not claimed.}
+
+\subsection{Kidney exchange in two paragraphs}
+Many people who need a kidney have a relative or friend willing to donate, but the donor's kidney is incompatible with them, for example because of blood group or antibodies. A \emph{kidney exchange} pools such patient--donor pairs so that each donor gives to a compatible stranger and each patient receives from someone else's donor. Some patients are \emph{hard to match}: they are compatible with only a small fraction $p$ of donors, typically because they are highly sensitised. Others are \emph{easy to match} and are compatible with a larger fraction $u$ of donors.
+
+In a \emph{chain}, an altruistic or \emph{bridge} donor gives to a patient in the pool; that patient's donor gives to another patient, and so on. The last donor in a chain does not give immediately but waits as the next bridge donor. The \emph{Chain} mechanism studied here keeps a fixed number $d$ of bridge positions and extends chains greedily as pairs arrive (Ashlagi, Burq, Jaillet and Manshadi 2019, hereafter ABJM; Akbarpour et al.\ 2025, hereafter ACHHST). In \emph{Unpaired} exchange (ACHHST) the link between a patient and their own donor is loosened: a donor may give to a compatible waiting patient before or after the paired patient receives, so patients and donors each wait in their own queue. Both mechanisms give hard-to-match patients priority, and both need a rule for choosing among several compatible waiting patients of the same type. We call that the \emph{priority rule}; the main one here is to serve the patient who has waited longest.
+
+\subsection{The question and the answers}
+ACHHST proved that, when easy-to-match patients are compatible with every donor ($u=1$) and hard compatibility $p$ is small, the mean wait under Chain divided by the mean wait under Unpaired tends to $-\log(1-\lambda)/\log(1+\lambda)>1$, where $\lambda$ is the share of hard-to-match arrivals. They conjectured that the same limit holds when $u<1$. ABJM had given a heuristic for the hard patients' wait in that case. Behind these mean comparisons lies a question a programme cares about: \emph{which mechanism leaves fewer patients waiting past a given deadline?} The paper gives three answers.
+\begin{enumerate}
+\item \textbf{The conjecture holds.} For any fixed $u>0$ and fixed bridge count, the ratio of mean waits tends to $-\log(1-\lambda)/\log(1+\lambda)$ (Theorem~\ref{conj}). We also give finite enclosures, the regime $u\to0$ in which the limit fails (Theorem~\ref{joint}), the bridge count at which the means tie (Theorem~\ref{bridge}), and the limiting law of an individual hard patient's wait (Theorem~\ref{tails}).
+\item \textbf{A shorter mean can hide a heavier tail, even with the same priority rule.} Take $u=1$ and longest-waiting priority in both mechanisms. Then the difference between the two survival curves changes sign at most once, and two numbers decide which of three patterns occurs (Theorem~\ref{classification}). For example, with 60\% hard arrivals, $p=1/4$ and two bridge positions, Chain has the shorter mean wait; four mean interarrival times after arrival it has about 707 fewer hard patients per 100,000 still waiting, but at eight it has about 391 more (Proposition~\ref{finitecross}, Figure~\ref{fig:reversal}). Once Chain wins on mean hard wait, one more bridge position always removes the reversal (Proposition~\ref{onebridge}); for small $p$ that extra position is needed for a predictable fraction of parameter values (Corollary~\ref{density}). When easy matches can fail, an existing single crossing persists for easy compatibility close enough to one (Proposition~\ref{persist}) and a numerical search found no second crossing, but we have no general proof. The effect is a one-bridge, order-$p$ phenomenon: at $p=0.01$ and $\lambda=0.8$ the late penalty is at most about 10 per 100,000 (Remark~\ref{magnitude}).
+\item \textbf{The reported summary can reverse a priority comparison.} Serving the longest-waiting compatible patient minimises time beyond every deadline but maximises the mean wait among those matched (Theorems~\ref{stop} and~\ref{exits}), and in a fixed-graph replay it raises, on average, the share of entrants who pass the deadline (Section~\ref{graphs}). Mean delay, time beyond a deadline and the share passing a deadline can rank two rules differently.
+\end{enumerate}
+
+\subsection{What was known and what is new}
+ACHHST (Theorem~2.10) proved the Chain--Unpaired ratio at $u=1$ and conjectured it for $u<1$ (the sentence after their Theorem~2.10: ``we conjecture that Theorem~2.10 holds even when $p_E<1$''; there $p_E=u$ and $p_H=p$). Their footnote~13 allows any fixed number of bridge donors. ABJM (Section~3.2.1) proved the leading hard-patient wait under Chain at $u=1$ (their Proposition~1), gave a heuristic for $u<1$, and called the proof of three limiting comparative statics for $u<1$ an open problem (their Section~4.3). Theorem~\ref{mom} proves their heuristic constant and those limiting comparisons. The proofs here rest on an exact representation (Theorem~\ref{rep}) that uses a classical $q$-series law; Section~\ref{related} gives its sources. The deadline classification, the one-bridge result and its frequency, the opposite effects of imperfect easy compatibility, and the selection results are new to our knowledge, after a targeted literature search that cannot rule out unpublished work.
+
+\subsection{What is not claimed}
+All statements concern stylised models: independent random compatibilities, Poisson arrivals, instantaneous matching, permanent bridge positions, no limit on chain length and, except in Section~\ref{exitsub}, no withdrawals. The single-crossing theorem needs certain easy matches ($u=1$); for $u<1$ we have one-sided bounds, a local result near $u=1$ and numerical evidence only. The graph replay uses published synthetic graphs and artificial arrival orders. No result sets a clinical threshold, values a bridge donor, or estimates transplants gained or lives saved.
+
+\subsection{Roadmap}
+Section~\ref{model} sets up the model and notation (Table~\ref{tab:notation}). Section~\ref{runs} gives the exact representation on which the mean results rest. Section~\ref{small} proves the conjecture and Section~\ref{fail} treats the regimes where it fails and the bridge threshold. Section~\ref{indiv} moves from means to individual waits. Section~\ref{ultimate} contains the deadline classification, the one-bridge result and the results for imperfect easy compatibility. Section~\ref{measure} explains why the reported mean can move the wrong way. Section~\ref{numerics} gives numerical checks at a published parameter setting, and Section~\ref{graphs} tests the selection effect on fixed compatibility graphs. Section~\ref{analysts} turns the results into a checklist for analysts. Sections~\ref{related} and~\ref{conclusion} discuss related work and open problems. Appendix~\ref{certs} explains how the finite numbers are certified, Appendix~\ref{search} reports the numerical search at $u<1$, and Appendix~\ref{repro} describes reproduction, data and licences.
+
+\section{Model and notation}\label{model}
+\signpost{This section defines the two mechanisms exactly as in the source papers and fixes notation. Table~\ref{tab:notation} collects the main symbols.}
+
+Independent Poisson streams of incompatible pairs arrive at rates $\lambda_H=n\lambda$ (hard-to-match patients) and $\lambda_E=n(1-\lambda)$ (easy-to-match patients), with $n>0$ and $0<\lambda<1$. A donor is compatible with another pair's hard patient with probability $p$, and with another pair's easy patient with probability $u$, where $0<p\le u\le1$ and $p<1$. All directed compatibilities (\emph{edges}) are independent, including those from initial bridge donors. Let
+\[
+ q=1-p,\qquad r=1-u,\qquad \ell=-\log q.
+\]
+Except in Section~\ref{exitsub}, people leave only by being matched, and matching takes no time. Policies reveal only the compatibilities needed for the current decision. When a donor chooses a recipient among waiting patients, hard patients always come first. Ties within a type may use history, waiting times, the current eligible recipients and independent randomness, but not the outgoing edges of potential next donors. We consider stationary rules with a stationary marked version for individual waits.
+
+\textbf{Chain.} There are $d\ge1$ permanent bridge positions. If no bridge donor is compatible with an arriving patient, the pair waits. Otherwise a compatible bridge serves the arrival, and the new donor selects a compatible waiting patient, if any; that patient's donor continues the process. The donor who fails to find a recipient replaces the spent bridge. If several bridges are compatible, one is chosen uniformly. Every available bridge has already failed on all waiting patients. This is ABJM's ChainMatch$(d)$ and, at $d=1$ with uniform ties, ACHHST Definition~2.2. We do not analyse a global longest path or chains combined with cycles.
+
+\textbf{Unpaired.} The new patient takes a compatible waiting donor if there is one. Independently, the new donor serves a compatible waiting patient if possible. Either side may wait alone. There is no external donor, and the numbers of waiting donors and waiting patients are equal. This is ACHHST Definition~2.3.
+
+\textbf{Outcomes.} Let $H,E$ be the stationary numbers of waiting hard and easy patients and $N=H+E$; subscripts C and U indicate the mechanism when needed. Let $T_H$ be an arriving hard patient's time to match, with immediate matches included. Little's law gives
+\begin{equation}\label{little}
+ n\lambda W_H=n\lambda \E T_H=\E H,\qquad nW=\E N .
+\end{equation}
+We use the invariant law just before arrivals, which is also the time-stationary law because arrivals occur at constant rate. There is no extra weighting for the number of donor decisions inside a chain. A \emph{scaled time} $t$ means calendar time multiplied by $np$; one scaled unit is $1/p$ mean interarrival times.
+
+\textbf{Existence.} For Chain set
+\[
+ a=\lambda q^d,\qquad b=(1-\lambda)r^d,\qquad g=1-a-b ,
+\]
+the probabilities that an arrival adds a hard patient, adds an easy patient, or triggers a chain. If $N$ is large, conditional on a trigger at least $k$ old patients are matched with probability at least $(1-q^{N-k+1})^k$ for each fixed $k\le N$. Choosing $k$ with $gk>1$ gives negative drift outside a finite set, also for $e^{\epsilon N}$ with small $\epsilon>0$ by the same bound. For Unpaired, a patient joins with probability at most $q^N$ and the donor succeeds with probability at least $1-q^N$, and the same drift conclusion follows. The empty pool is accessible by successive successes (one trigger suffices for Chain); in Unpaired, simultaneous successes at positive $N$ decrease $N$. On the class accessible from zero these facts give positive recurrence and exponential moments by the drift criterion. A stationary construction from visits to zero gives eventual service and finite mean waits. At $u=1$ one works on the accessible class, with $E=0$ for Chain.
+
+\begin{table}[ht]\centering\small
+\caption{Main notation. Symbols used only inside one proof are defined there.}\label{tab:notation}
+\begin{tabular}{@{}p{0.33\linewidth}p{0.63\linewidth}@{}}\toprule
+Symbol & Meaning\\\midrule
+$\lambda$; $n$ & share of hard-to-match arrivals; total arrival rate\\
+$p,\ q=1-p,\ \ell=-\log q$ & hard compatibility and related constants\\
+$u,\ r=1-u$ & easy compatibility\\
+$d$ & number of bridge positions in Chain\\
+$a,\ b,\ g$ & Chain: probabilities an arrival adds a hard patient, adds an easy one, triggers a chain\\
+$\theta=b/(1-a)$, $\eta=a/(1-b)$ & parameters of the easy law and of the hard-count bounds (Theorem~\ref{rep})\\
+$H,E,N$ & stationary numbers of waiting hard patients, easy patients, all patients\\
+$W_H,\ W$ & mean wait of hard patients, of all patients\\
+$T_H$ & an arriving hard patient's time to match\\
+$\m_s(z),\ \vp_s(z)$ & mean and variance of the single-run law (Section~\ref{runs})\\
+$f_k(h)$ & descending $q$-factorial observables (Theorem~\ref{rep})\\
+$s=1/(1+\lambda)$, $L_*=\log(1+\lambda)$ & Unpaired constants; $L_*/\ell$ is the leading bridge threshold\\
+$\beta=1-s^2$ & order-one correction to the bridge threshold (Theorems~\ref{bridge}, \ref{ult})\\
+$S_X(t)$ & probability that a hard arrival still waits at scaled time $t$, mechanism $X\in\{{\rm C},{\rm U}\}$\\
+$D_X(j)$ & probability that a hard arrival still waits after $j$ further arrivals\\
+$w=\E q^{N_{\rm U}}$ & probability that an arriving hard patient must wait in Unpaired at $u=1$\\
+$B_{\rm C},B_{\rm U}$ & late-deadline constants: $S_X(t)\sim B_Xe^{-t}$ (Theorem~\ref{ult})\\
+\bottomrule\end{tabular}
+\end{table}
+
+\section{Counting runs at the arrival clock}\label{runs}
+\signpost{This section gives an exact formula for the moments of the hard queue in Chain. It is the engine for the mean results of Sections~\ref{small}--\ref{fail} and for the deadline analysis of Section~\ref{ultimate}.}
+
+During a chain, consider consecutive hard selections up to and including the first failure to find a hard patient. That failure is a chance to serve one easy patient. If it succeeds, a fresh donor starts a fresh run, possibly of length zero. The outgoing edges of this donor have never been tested. Thus the number of easy services can be generated first, independently of the random choices inside the hard runs. This uses independence across recipients even for the donor who has just failed to find a hard patient.
+
+Write $F_s(i)$ for the count left by a run that starts at $i$ with individual failure probability $s$. With $0^0=1$,
+\[
+ R_s(i,j)=\Pp(F_s(i)=j)=s^j\prod_{v=j+1}^i(1-s^v),\quad 0\le j\le i .
+\]
+The easy count has transition matrix
+\begin{equation}\label{kernel}
+ P(i,j)=a\ind_{j=i}+b\ind_{j=i+1}+g R_r(i,j),
+\end{equation}
+with $R_s(i,j)=0$ for $j>i$. A trigger taking $E$ from $i$ to $j$ runs $F_q$ exactly $1+i-j$ times on the hard count.
+
+For $0\le s,z<1$ define
+\[
+ \m_s(z)=\sum_{k\ge1}\frac{z^k}{1-s^k}
+ =\sum_{j\ge0}\frac{zs^j}{1-zs^j},\qquad
+ \vp_s(z)=z\m'_s(z)=\sum_{j\ge0}\frac{zs^j}{(1-zs^j)^2}.
+\]
+The probability law on $\{0,1,\dots\}$ with adjacent mass ratios $z/(1-s^j)$ at $j\ge1$ has these mean and variance. Indeed, its generating function $G$ obeys $G(st)=(1-zt)G(t)$, so $G(t)=\prod_{j\ge0}(1-zs^j)/(1-zs^jt)$. This classical $q$-series identity (the Euler distribution) also represents the count as a sum of independent geometric variables.
+
+\begin{thm}[Exact representation]\label{rep}
+Put $\theta=b/(1-a)$ and $\eta=a/(1-b)$. The stationary easy law $\pi$ of Chain has the preceding ratios with $(s,z)=(r,\theta)$; write $\mu=\m_r(\theta)$ and $V=\vp_r(\theta)$. Define
+\[
+ f_0(h)=1,\qquad f_k(h)=\prod_{j=0}^{k-1}(1-q^{h-j})\quad(h\ge k),\qquad f_k(h)=0\quad(h<k).
+\]
+Let $E_t$ follow the stationary dynamics \eqref{kernel} in discrete arrival time. Independently choose $t_0=0$ and successive independent gaps with
+$\Pp(t_i-t_{i-1}=j)=(1-q^i)q^{ij}$ for $j\ge0$. For $k\ge1$,
+\begin{align}
+ A_k:=\E f_k(H)&=a^k\E e^{-\ell S_k},&
+ S_k&=\sum_{i=0}^{k-1}E_{t_i}-k E_{t_k},\label{path}\\
+ a^k&\le A_k\le\eta^k,&
+ \m_q(a)&\le \E H=\sum_{k\ge1}\frac{A_k}{1-q^k}\le\m_q(\eta).\label{sand}
+\end{align}
+The lower mean inequality is strict if $u<1$ and an equality at $u=1$.
+\end{thm}
+
+\begin{proof}
+Use unnormalised weights $w_0=1$, $w_j/w_{j-1}=\theta/(1-r^j)$ for the easy law when $b>0$. The identity $w_iR_r(i,j)=w_j r^j\theta^{i-j}$ for $i\ge j$ verifies stationarity on summing the geometric series and adding the birth and holding terms. When $b=0$ the mass is at zero.
+
+For $z=q^k$ the functions just defined satisfy
+\begin{equation}\label{eig}
+ f_k(h+1)=zf_k(h)+(1-z)f_{k-1}(h),\qquad
+ \E f_k(F_q(h))=zf_k(h).
+\end{equation}
+The first follows by factoring out $f_{k-1}(h)$. For $k\le j\le h$, $R_q(h,j)f_k(j)=q^k f_k(h)R_q(h-k,j-k)$, proving the second. Put $m_k(j)=\E[f_k(H)\ind_{\{E=j\}}]$ as a row vector, so $m_0=\pi$. Conditioning on the three arrival outcomes gives
+\begin{align}
+ m_k&=a(1-z)m_{k-1}+m_k T_k,\label{res}\\
+ T_k(i,j)&=z^{1+i-j}P(i,j)\qquad(j\le i+1),\label{tk}
+\end{align}
+with zero elsewhere. In particular an easy birth gives weight one. Each row sum is at most $b+(1-b)z<1$. Iteration gives the unique summable solution, with $A_k=\|m_k\|_1\le\eta A_{k-1}$.
+
+On a path of $j$ steps from $v$ to $w$ the weight telescopes to $z^{j+v-w}$. Expanding $a(1-z)m_{k-1}\sum_{j\ge0}T_k^j$ for $k=1,\ldots,K$ in that order, the endpoint exponent is $\sum_{i=1}^K i(E_{t_{i-1}}-E_{t_i})=S_K$. This proves \eqref{path}, also with any nonnegative test function of the terminal easy count inserted on both sides. All series are nonnegative. Since $\E S_k=0$, Jensen's inequality gives the lower bound, strictly already at $k=1$ if $b>0$.
+
+Finally $f_k(h+1)-f_k(h)=(1-q^k)(f_{k-1}(h)-f_k(h))$. Summing the divided differences telescopes to one, which expands $h=\sum_{k\ge1}f_k(h)/(1-q^k)$; taking expectations gives \eqref{sand}.
+\end{proof}
+
+The easy queue encodes a timing error. A single easy patient may wait through many arrivals, but only differences in the easy backlog enter \eqref{path}. Jensen's inequality fixes the direction of the mean effect without assuming that the two counts are independent.
+
+\section{Small hard compatibility: the conjectured ratio}\label{small}
+\signpost{This section proves the conjecture of ACHHST. Theorem~\ref{mom} handles Chain, Lemmas~\ref{unbound}--\ref{proxyas} handle Unpaired, and Theorem~\ref{conj} combines them. Readers interested mainly in deadlines can skip to Section~\ref{indiv} after reading the statements.}
+
+\begin{thm}[Size and fluctuations of the Chain queue]\label{mom}
+Fix $\lambda,u$ with $u>0$. Uniformly over integers $d\ge1$ as $p\downarrow0$, with $c=1-a$,
+\begin{align}
+ \E H_{\rm C}&=\m_q(a)+pV\frac{a(2-a)}{2c^2}+O(p^2),\label{expmean}\\
+ \V H_{\rm C}&=\vp_q(a)+V\frac{a^2}{c^2}+O(p),&
+ \Cov(H_{\rm C},E_{\rm C})&=V\frac{a}{c}+O(p).\label{expvar}
+\end{align}
+In particular $\V N_{\rm C}=\vp_q(a)+V/c^2+O(p)$. For fixed $d$,
+\begin{equation}\label{mainH}
+ pW_{H,{\rm C}}\ \longrightarrow\
+ \frac{\log((\lambda_H+\lambda_E)/\lambda_E)}{\lambda_H},\qquad
+ npW_{\rm C}\ \longrightarrow -\log(1-\lambda).
+\end{equation}
+\end{thm}
+The first limit in \eqref{mainH} is the constant of ABJM's heuristic for $u<1$ (their Section~3.2.1, and Proposition~1 at $u=1$). It decreases strictly in each arrival rate separately, since it equals $\int_0^1(\lambda_E+t\lambda_H)^{-1}\,dt$, and does not depend on $d$. These are the limiting versions of the three comparative statics that ABJM (Section~4.3) left open for $u<1$: the hard wait decreases in $\lambda_E$, decreases in $\lambda_H$, and does not depend on $d$. We do not claim them at finite $p$; there even the case $u=1$ depends on $d$ through $q^d$, and Section~\ref{numerics} shows a dependence on $u$. The expansion \eqref{expmean} is asymptotic in $p$ at fixed $u$; at $p=0.02$, $u=0.1$ in Section~\ref{numerics} its second term overshoots the exact correction by about half, so it should not be used as an approximation when $p/u$ is not small.
+
+\begin{proof}
+Let $X$ have the law of $H$ at $u=1$, with the same $p,d,\lambda$. The one-queue calculation in Theorem~\ref{rep} gives mean $\m_q(a)$, variance $\vp_q(a)$ and moments $\E f_k(X)=a^k$. For small $p$ the easy law has uniformly bounded exponential moments of some positive order, since $\theta\le r$ and the product for $G$ converges. Also $\eta\le\lambda/[1-(1-\lambda)r]<1$.
+
+\emph{A uniform correlation bound for the easy process.} Couple two runs monotonically by using the same success tests at any common level. The larger starting state either stops above the smaller one or reaches it and shares its later path. Write $D_j=j-\E F_r(j)$. Since $D_j=(1-r^j)(1+D_{j-1})$, the increments are at least $u$ by induction: the first is $u$ and later ones equal
+$(1-r^j)(D_{j-1}-D_{j-2})+ur^{j-1}(1+D_{j-2})$.
+A step of $P$ therefore contracts the expected distance by a factor at most $1-gu$. Taking independent stationary starts and using the covariance identity with an independent copy gives
+$|\Cov(E_0,E_j)|\le V(1-gu)^j$. Across a gap with index $i$ this is bounded by $V(1-q^i)/[1-q^i(1-gu)]\le Vip/(gu)$. Here $g\ge(1-\lambda)u$.
+
+Consequently $\E S_k^2=k(k+1)V+O(pk^3)$ and $\Cov(E_{t_k},S_k)=-kV+O(pk^2)$. For $k\le C\log(1/p)$, Taylor expansion in \eqref{path} gives
+\begin{align}
+ A_k-a^k &=a^k\left[p^2 k(k+1)V/2+O(p^3 k^3)\right],\label{ak}\\
+ \Cov(f_k(H),E)&=a^k\left[pkV+O(p^2k^2)\right].\label{cov}
+\end{align}
+For the remainders, $|S_k|/(2k)$ is bounded by a convex combination of stationary easy counts, so convexity of the exponential gives a uniform exponential moment, including a terminal polynomial factor by Cauchy--Schwarz after reducing the exponent. This controls the third-order remainder and its analogue in \eqref{cov}. Beyond the cutoff use $A_k\le\eta^k$ and $|\Cov(f_k(H),E)|\le\sqrt{V\eta^k}$; since $\eta<1$ is bounded away from one, choosing $C$ large makes all discarded sums $O(p^3)$ even after multiplication by $(1+k)/p^2$.
+
+The same telescoping argument as for the mean gives
+\begin{equation}\label{second}
+ h^2=\sum_{k\ge1} f_k(h)\,
+ \frac{1+2\sum_{i<k,\,i\ge1}(1-q^i)^{-1}}{1-q^k},
+\end{equation}
+since its increment is $1+2h$. Use $0\le(1-q^i)^{-1}-(ip)^{-1}\le1$, by Bernoulli's inequality and $q^i\le (1+ip)^{-1}$. Summing \eqref{ak} and \eqref{cov} with the mean weights gives \eqref{expmean} and the covariance. With $L=-\log c$ and harmonic numbers $B_j=\sum_{i=1}^j 1/i$, \eqref{second} gives
+\[
+ \E H^2-\E X^2=V\sum_{k\ge1}a^k(k+1)B_{k-1}+O(p)
+ =V\frac{a(2-a)L+a^2}{c^2}+O(p).
+\]
+The sum follows by applying $a\,d/da+1$ to $aL/c$. Since $\m_q(a)=L/p+O(1)$, subtracting the squared means cancels the term containing $L$. This proves \eqref{expvar}. The easy mean is bounded and $a\to\lambda$ for fixed $d$, proving \eqref{mainH}.
+\end{proof}
+
+\subsection{Unpaired}
+ACHHST Proposition~2.6 proves the leading Unpaired limit at fixed $u$. We need more: finite bounds to locate an integer threshold, and control when $u$ decreases with $p$. For Unpaired write $H,E,N$ without subscripts. Given the pre-arrival state, $H$ changes by $B-D$ with independent indicators of respective probabilities $\lambda q^{H+E}$ and $1-q^H$; for the easy count the corresponding probabilities are $(1-\lambda)r^{H+E}$ and $q^H(1-r^E)$.
+
+Define $I$ by the stationary hard recursion with $E$ fixed artificially at zero. Its mass ratios from $i$ to $i+1$ are
+\begin{equation}\label{proxy}
+ \rho_i=\frac{\lambda q^{2i}}{(1-q^{i+1})(1-\lambda q^{i+1})},
+\end{equation}
+found by equating the two flows across level $i$. They decrease to zero.
+
+\begin{lem}[Unpaired bounds]\label{unbound}
+For all the stated parameters,
+\begin{equation}\label{unineq}
+ 0\le\E I-\E H\le\lambda \E E,\qquad
+ \E I+(1-\lambda)\E E\le \E N\le \E I+\E E .
+\end{equation}
+Uniformly in $p\le u$, for small $p$, $\E E=O(1/u)$. For fixed $u>0$ there is $c_0>0$ with $\E E=O(e^{-c_0/p})$.
+\end{lem}
+\begin{proof}
+At hard level $i$ the actual upward probability is at most $\lambda q^{2i}$ and the downward probability at $i+1$ is at least the denominator of \eqref{proxy}. Thus the hard probabilities have successive ratios bounded by $\rho_i$. Their likelihood ratio to the proxy is decreasing, giving $H\le_{\rm st}I$ and finite inverse exponential moments. Stationarity of $q^{-H}$ gives
+\[
+ \E q^{-H}=1+(\lambda/q)\E[q^E(q+p q^H)]\le K:=1+\lambda/q .
+\]
+Subtract this from the same equality for $I$. The contribution of $p(\E q^I-\E q^H)$ is nonpositive, and $1-q^E\le p E$. In a monotone coupling the difference $q^{-I}-q^{-H}$ is at least $(p/q)(I-H)$. This proves \eqref{unineq}.
+
+Set $v_j=\E[q^H\ind_{\{E=j\}}]$, $D_*=\E r^N$ and $C_0=1$. Crossings of easy level $j-1$ imply
+\begin{equation}\label{easy}
+ v_j\le C_j D_*\quad(j\ge1),\qquad
+ \frac{C_j}{C_{j-1}}=
+ \frac{(1-\lambda)r^{j-1}}{(1-r^j)(1-(1-\lambda)r^j)} .
+\end{equation}
+For $j=1$ bound the upward flux by $(1-\lambda)D_*$. For later steps use $r^H\le q^H$ and the lower bound on the downward flux obtained by discarding $r^H$ from the non-arrival factor. Ratios with zero numerator set that and all later weights to zero. Beyond $j\ge C/u$ for a sufficiently large constant $C$, the same one-step bound gives $v_{j+1}\le v_j/2$. Since $\sum v_j\le1$, $\sum j^2v_j=O(u^{-2})$, and Cauchy--Schwarz gives $\E E\le(K\sum j^2v_j)^{1/2}$.
+
+For fixed $u$, the $C_j$ have a Gaussian or faster tail in $j$. Thus $\Pp(E>J)\le\delta=(K\sum_{j>J}C_j)^{1/2}$. Let $P_i=\Pp(H=i)$. Bounding the upward flux below on $\{E\le J\}$ and the downward flux above gives
+\begin{equation}\label{recp}
+ P_i\le\delta+\frac{1-q^{i+1}}{\lambda q^{2i+J}}P_{i+1}.
+\end{equation}
+Take $J=\lceil p^{-1/2}\rceil$ and $M=\lfloor\epsilon/p\rfloor$ for a small fixed $\epsilon>0$. For $i<M$ the multiplier is at most $(1-q^{M})/(\lambda q^{2M+J})\le 2\epsilon/\lambda$ for small $p$, hence at most $1/2$ once $\epsilon\le\lambda/4$. Iterating downwards from $P_M\le1$ gives $P_i\le 2\delta+2^{-(M-i)}$, which is exponentially small in $1/p$ for $i\le M/2$, since $\delta$ is (the Gaussian tail of $C_j$ at $J\approx p^{-1/2}$ is $e^{-c/p}$). Bounding $r^N\le r^H$ on the remainder shows the same for $D_*$. Apply \eqref{easy} again to conclude. All arguments include the case $r=0$.
+\end{proof}
+
+\begin{lem}[Order-one correction for Unpaired]\label{proxyas}
+With $s=1/(1+\lambda)$, $A=1-s$ and $L_*=-\log s=\log(1+\lambda)$,
+\[
+ \E I=L_*/\ell+As/2+o(1),\qquad p\V I\longrightarrow As.
+\]
+\end{lem}
+\begin{proof}
+The mode of \eqref{proxy} lies within $O(1)$ of $h_*=L_*/\ell$. Indeed $\log\rho_i$ at the nearest integer is $O(p)$ since $\lambda s^2=(1-s)(1-\lambda s)$, and the derivative in real $i$ is at most $-2\ell$, with magnitude $O(p)$ near $h_*$. Products of ratios therefore bound the mass relative to the mode by $\exp[-\ell j(j-1)]$ at distance $j$ on either side. The first $\lfloor p^{-1/2}\rfloor$ terms on the upper side have ratios to the modal mass bounded below by a positive constant by the local derivative bound. This gives $\E|I-h_*|^k=O(p^{-k/2})$ for every fixed positive integer $k$.
+
+Let $\Delta$ be the one-step increment of the proxy. Its conditional mean is $(1+\lambda)q^I-1=-\ell(I-h_*)+O(\ell^2(I-h_*)^2)$ by Taylor's theorem on $I\ge0$. The second moment of $\Delta$ tends to $2As$ by conditional independence. Stationarity of $(I-h_*)^2$ gives $\ell\E(I-h_*)^2\to As$. Finally $\E q^I=s$ by zero drift. Expanding to second order, with expected cubic error $O(p^{3/2})$, gives $\E(I-h_*)=As/2+o(1)$. This also proves the variance limit.
+\end{proof}
+
+\begin{thm}[The conjecture of ACHHST]\label{conj}
+Fix $\lambda\in(0,1)$, $u\in(0,1]$ and an integer $d\ge1$. As $p\downarrow0$,
+\[
+ \frac{W_{\rm C}}{W_{\rm U}}\longrightarrow\frac{-\log(1-\lambda)}{\log(1+\lambda)},
+ \qquad
+ npW_{\rm U}\to\log(1+\lambda),\qquad pW_{H,{\rm U}}\to\frac{\log(1+\lambda)}{n\lambda}.
+\]
+The limit of $W_{\rm C}/W_{\rm U}$ is $1.710$ at $\lambda=1/2$ to three decimals. Since Theorem~\ref{convex} below shows that mean waits do not depend on the within-type priority rule, the statement holds for every such rule, including the uniform ties of ACHHST Definition~2.2 and the arbitrary ties of their footnote~12.
+\end{thm}
+\begin{proof}
+By Lemmas~\ref{unbound} and~\ref{proxyas}, for fixed $u$, $\E E_{\rm U}$ is exponentially small and $p\E I\to L_*$; hence $p\E H_{\rm U}$ and $p\E N_{\rm U}$ tend to $L_*$. (The proxy has uniformly integrable scaled squares, so $pH_{\rm U}\to L_*$ in mean square.) Little's law \eqref{little} and Theorem~\ref{mom} give the ratio. This proof of the Unpaired limit is independent of ACHHST's.
+\end{proof}
+
+\section{When the limit fails, and how many bridges close the gap}\label{fail}
+\signpost{This section shows that the conjectured ratio needs easy compatibility to stay fixed, and finds the number of bridge positions at which the two mean waits tie, with exact finite answers.}
+
+\begin{thm}[Both compatibilities decrease]\label{joint}
+Keep $d,\lambda$ fixed and let $p\le u\to0$. If
+$\tau_p=(p/u)\log(1/u)\to\tau\in[0,\infty]$, then
+\[
+ \frac{W_{\rm C}}{W_{\rm U}}\longrightarrow
+ \frac{-\log(1-\lambda)+\tau}{\log(1+\lambda)},
+\]
+with the infinite value understood. For finite $\tau$ the additional term comes entirely from the easy queue.
+\end{thm}
+\begin{proof}
+We have $1-\theta=g/(1-a)=\Theta(u)$ and $1-\eta=g/(1-b)=\Theta(u)$. Integral comparison for the decreasing summands $\theta r^j/(1-\theta r^j)$ gives
+\[
+ \mu=\frac{-\log(1-\theta)}{-\log r}+O(1/u)
+ =\frac{\log(1/u)+O(1)}{u}.
+\]
+By Lemmas~\ref{unbound}--\ref{proxyas}, $p\E N_{\rm U}$ stays bounded, tending to $L_*$ when $p/u\to0$. This settles the infinite case.
+
+Suppose $\tau$ is finite. Then $u/p\to\infty$ and $u/p\ge c_1\log(1/u)$ eventually for some $c_1>0$. The centred easy count $u(E-\mu)$ has uniformly bounded exponential moments near zero. Indeed the second derivative of its log moment generating function at $t$ is $u^2\vp_r(\theta e^{tu})$. For $|t|$ small, $1-\theta e^{tu}\ge c_2u$. The terms of $\vp$ up to $j\le1/u$ are bounded by $C/[u^2(1+j)^2]$, and the rest by $C r^j$. Integrate twice at zero.
+
+By convexity, $S_k/(2k)$ in \eqref{path} is a weighted average of signed centred counts. Consequently for $K=\lfloor c_3 u/p\rfloor$ with $c_3>0$ sufficiently small, $A_k\le C a^k$ up to $K$, and for fixed $k$ the expectation in \eqref{path} tends to one. The latter follows from the uniform exponential bound and $\ell/u\to0$. Since $p/(1-q^k)\le1$, dominated convergence in the truncated sum gives $-\log(1-\lambda)$. For the rest use $A_{K+j}\le\eta^j A_K$ from \eqref{res}. Its contribution to $p\E H$ is bounded by
+\[
+ C\lambda^K\sum_{j\ge1}\eta^j(p+1/j)
+ \le C\lambda^K\{p/(1-\eta)-\log(1-\eta)\}=o(1).
+\]
+Adding $p\mu$ proves the claim.
+\end{proof}
+For instance $u=Cp\log(1/p)$ with $C>0$ adds $1/C$ to the scaled Chain mean, even though $u/p$ diverges. The fixed-$u$ prediction therefore needs care in markets where both types rarely find a compatible donor.
+
+\begin{thm}[Bridge threshold for the means]\label{bridge}
+Fix $u>0$. If $d\ell\to x\in[0,\infty]$, then
+\[
+ npW_{\rm C}\to -\log(1-\lambda e^{-x}),\qquad
+ npW_{\rm U}\to L_*=\log(1+\lambda).
+\]
+The limiting order changes at $x=L_*$. More precisely, for $d=L_*/\ell+y$ with $y$ in a bounded set, and $\beta=1-s^2$,
+\begin{equation}\label{boundary}
+ n(W_{\rm C}-W_{\rm U})=\lambda\left(\frac{\beta}{2}-y\right)+o(1),
+\end{equation}
+uniformly in $y$. The same difference holds for the hard counts.
+\end{thm}
+\begin{proof}
+The first assertions follow from Theorem~\ref{mom} and the Unpaired lemmas. For $a\le\lambda$ the expansion
+$\m_q(a)=-\log(1-a)/\ell+a/[2(1-a)]+O(\ell)$ follows from
+$(1-e^{-v})^{-1}=1/v+1/2+O(v)$ on $v>0$ and summability of $k\lambda^k$. At the boundary $a=(1-s)e^{-\ell y}$, and $b$ vanishes exponentially or is zero. Thus $\E N_{\rm C}=L_*/\ell-\lambda y+\lambda/2+o(1)$, with errors depending on $y$ only through $a$ and hence uniform on bounded sets. Subtract Lemmas~\ref{unbound}--\ref{proxyas}, using $As=\lambda s^2$.
+\end{proof}
+
+The leading threshold $L_*/\ell$ equals the leading number of waiting donors in Unpaired: with that many bridge positions, an arriving hard patient has the same limiting chance of an immediate match in both mechanisms. The comparison assigns no cost to maintaining a bridge position, and it does not assert that a programme could recruit or retain that many bridge donors; at $p=0.01$ the threshold is several dozen positions, far beyond current practice. Rounding \eqref{boundary} alone would be unsafe close to an integer.
+
+\textbf{Exact finite thresholds.} For $\lambda=u=1/2$, Table~\ref{tab:bridges} encloses the stationary counts. At every $d<D$ Chain has a higher mean than Unpaired and at every $d\ge D$ a lower one, for both the overall and the hard waits. The bounds shown concern the total count. At $1/p=2000$ the Chain lower bound at $D-1=811$ exceeds the Unpaired upper bound by only 0.0026009 patients. Values are rounded outwards. Appendix~\ref{certs} gives the sign check, which does not assume monotonicity of the true two-dimensional system.
+\begin{table}[ht]\centering\small
+\caption{Certified bridge thresholds for the mean, $\lambda=u=1/2$ (total waiting count; enclosures rounded outwards).}\label{tab:bridges}
+\begin{tabular}{rrrrr}\toprule
+$1/p$ & $D$ & Chain lower bound, $d<D$ & Unpaired interval & Chain upper bound, $d\ge D$\\\midrule
+50&21&20.35659&$[20.18157,20.33129]$&19.85555\\
+100&41&40.76753&$[40.45486,40.46073]$&40.26494\\
+200&82&81.08530&$[81.00138,81.00139]$&80.58573\\
+500&203&203.04536&$[202.64092,202.64093]$&202.54457\\
+1000&406&405.64369&$[405.37348,405.37349]$&405.14351\\
+2000&812&810.84119&$[810.83859,810.83860]$&810.34130\\\bottomrule
+\end{tabular}
+\end{table}
+
+\section{From mean waits to individual waits}\label{indiv}
+\signpost{Means do not depend on how a donor chooses among several compatible patients of the same type, but individual waits do. This section shows that serving the longest-waiting patient is the best rule for every convex cost of waiting, and computes the limiting distribution of a hard patient's wait in both mechanisms.}
+
+When a donor can serve several hard patients, who receives the kidney? Changing the priority rule preserves the law of the number served under independent edges, but it changes which people wait longest. ACHHST (Section~3.2 and footnote~12) note that their theoretical comparisons allow arbitrary within-type ties; their simulations break ties by waiting time. The invariance of mean waits does not extend to deadline risks. Throughout, \emph{oldest} means longest waiting, not biological age.
+
+\begin{thm}[Comparison of priority rules within a mechanism]\label{convex}
+Within a type, choosing the oldest compatible patient minimises the stationary wait in convex order, and choosing the most recent compatible patient maximises it. Thus the oldest rule minimises $\E[(T_H-t)_+]$ simultaneously for all $t\ge0$ and minimises every convex cost of the wait for which the expectations exist. Class means are identical across rules.
+\end{thm}
+\begin{proof}
+Couple copies from an empty pool with common arrival times, types, immediate-match outcomes and fresh compatibility bits indexed by rank in each waiting list, sorted from longest to shortest wait. Each copy sees the correct edge law by independence. At every donor decision the counts and the eligible ranks are the same in all copies. Chain continuations therefore agree even if the identity of the next donor differs. Unpaired has the same number of waiting donors in each copy and uses independent incoming patient edges.
+
+Suppose the sorted waits in the oldest-rule copy are componentwise no larger than in a comparator. Deleting the smallest eligible rank in the first copy (the longest waiter) and any eligible rank in the second preserves the inequality, by inspecting the shifted indices between the deletions. Births and the passage of time preserve it too. The reverse holds for the most recent rule. This proves the pathwise comparison for the number waiting longer than any $t$.
+
+For the stationary comparison start a comparator in its stationary marked law at time $-b$, preserving its history. Give both extremal copies its lists at that time and use common future rank tests. The stationary counts hit zero before time zero with probability tending to one as $b\to\infty$. For each extremal copy, couple a stationary version with the same initial counts, lists sampled conditionally on those counts, and the same future tests. From the first empty visit its lists agree with the corresponding copy. Letting $b\to\infty$ proves the stationary comparison in distribution, without requiring the comparator to forget its history.
+
+The expected number of hard patients present with elapsed wait above $t$ is $n\lambda\E[(T_H-t)_+]$, by integrating the time each arrival spends above that age in the pool. This stationary occupation identity needs no independence of successive waits. Equal means and these inequalities imply convex order by the positive-part characterisation of convex order. The same proof applies to easy patients.
+\end{proof}
+
+This extends a classical queueing comparison (Vasicek 1977; Shanthikumar and Sumita 1987; Li 1996) to selection from random compatible sets within batches of random length. The result controls the expected \emph{excess time} beyond a deadline. It need not minimise the probability of crossing that deadline.
+
+\begin{thm}[Limiting hard waiting times]\label{tails}
+Fix $u>0$. For Chain let $d\ell\to x<\infty$ and set $\alpha=\lambda e^{-x}$. For Unpaired set $\alpha=\lambda/(1+\lambda)$. Thus $\alpha$ is the limiting fraction of all arrivals who join the hard waiting list. Write $\bar\alpha=1-\alpha$ and $\Lambda=-\log\bar\alpha$. For scaled time $t\ge0$, the limiting probability that $np T_H>t$ is
+\begin{align}
+ S_{\rm oldest}(t)&=\frac{\alpha}{\lambda}\frac{1}{\alpha+\bar\alpha e^t},\label{old}\\
+ S_{\rm uniform}(t)&=\frac{\alpha}{\lambda}\exp(-\alpha t/\Lambda),\label{uni}\\
+ S_{\rm recent}(t)&=\frac{\alpha}{\lambda}\frac{\bar\alpha}{e^{\bar\alpha t}-\alpha}.\label{new}
+\end{align}
+There is mass $1-\alpha/\lambda$ at zero. For each rule the integral is $\Lambda/\lambda$. At $x=L_*$ the two mechanisms agree in all three limiting laws for corresponding priority rules.
+\end{thm}
+
+\begin{proof}
+Start in stationarity and mark the hard patients present at time zero. We follow only these patients. A fresh search can remove at most one of them, even when many searches occur at the same instant. This lets us work first in search order and then return to calendar time.
+
+\textbf{Control of the search clock.}
+Write $t=np\,(\text{calendar time})$ and let $M(t)$ count arrivals in $(0,t]$ on this scale. Take $H(t),N(t)$ just after all actions at $t$. On each fixed interval $[0,B]$,
+\[
+ \sup_{t\le B}|pM(t)-t|\ \xrightarrow{\Pp}\ 0 ,
+\]
+since the centred process is a martingale with terminal variance $pB$. At any fixed $t$, both $pH(t)$ and $pN(t)$ converge in probability to $\Lambda$. For Chain this follows from Theorem~\ref{mom}, using $a\to\alpha$, $p\m_q(a)\to\Lambda$ and $\vp_q(a)=O(1/p)$. For Unpaired use Lemmas~\ref{unbound}--\ref{proxyas} and the mean-square convergence in the proof of Theorem~\ref{conj}. In both models $pH(0)$ has bounded second moment for small $p$.
+
+For $X=H$ or $N$, the only increases are births, at most one per arrival. Hence for $v\le t\le w$,
+\[
+ X(w)-[M(w)-M(t)]\le X(t)\le X(v)+[M(t)-M(v)] .
+\]
+On a fixed mesh of width at most $\delta$ the scaled endpoint errors tend to zero in probability, and the largest scaled arrival increment is at most $\delta+o_{\Pp}(1)$. Letting $\delta$ decrease proves uniform convergence of $pX$ on $[0,B]$, including left limits. This estimate allows arbitrarily large downward jumps before scaling.
+
+Let $D(t)$ count fresh donor searches among waiting patients. In Unpaired $D=M$. In Chain,
+\[
+ D(t)=M(t)+N(0)-N(t),
+\]
+because a failed start adds one patient and no search, and a trigger removing $k$ waiting patients causes $k+1$ searches including the final failure. Thus $\sup_{t\le B}|pD(t)-t|\to0$ in probability in either mechanism. Inside a chain the hard count lies between its two endpoint counts. In Unpaired the incoming donor searches the pre-arrival list, excluding the incoming patient.
+
+\textbf{One search.}
+Fix a horizon $T$, take $C>T$, set $K=\lceil C/p\rceil$, and apply the preceding estimates with $B=C+1$. With probability tending to one there are at least $K$ searches by $B$ and at most $K$ by $T$. Number searches from one, continuing past $B$ if necessary; they occur infinitely often almost surely, since in Chain each arrival triggers with positive probability $g$ independently of earlier arrivals. Let $h_j$ be the number of waiting hard patients just before search $j$, and $k_j$ the number of marked patients among them. Then
+\[
+ \max_{j\le K}|p h_j-\Lambda|\xrightarrow{\Pp}0,\qquad
+ k_1=H(0),\qquad k_{j+1}=k_j-I_j,
+\]
+where $I_j$ indicates service of a marked patient. No other event changes the marked count.
+
+Condition on all information up to search $j$, before testing this donor's edges to the waiting list. For $h=h_j$, $k=k_j$ the conditional probability $b_j$ of $I_j=1$ and its limiting function $\varphi$ are
+\[
+\begin{array}{lll}
+\text{rule}&b_j& \varphi(z)\\ \hline
+\text{oldest}&1-q^k&1-e^{-z}\\
+\text{uniform}&(1-q^h)k/h&\alpha z/\Lambda\\
+\text{most recent}&q^{h-k}(1-q^k)& \bar\alpha(e^z-1).
+\end{array}
+\]
+Use zero in the middle row at $h=0$. Under the oldest rule every marked patient has priority over every later entrant. Under the most recent rule all $h-k$ later entrants must first be missed. Under uniform choice each of the $h$ patients has the same chance of selection, by exchangeability of fresh edges and uniform choice among the compatible hard patients. These probabilities concern the donor now searching, even if an earlier search determined that donor's identity.
+
+Since $\ell/p\to1$, $q^k=\exp[-(\ell/p)pk]$ converges uniformly to $e^{-pk}$ over $pk\le \Lambda+1$. With probability tending to one, $\Lambda/2\le ph_j\le \Lambda+1$ for all $j\le K$, and $0\le k_j\le h_j$. The formulas, using $e^{-\Lambda}=\bar\alpha$, now give
+\[
+ \Delta_p:=\max_{j\le K}|b_j-\varphi(pk_j)|\xrightarrow{\Pp}0 .
+\]
+
+\textbf{Convergence in search order.}
+The sum of $I_j-b_j$ is a martingale for the successive search histories, including intervening arrivals before the next search. Doob's inequality yields
+\[
+ \E\max_{m\le K}\left|p\sum_{j=1}^m (I_j-b_j)\right|^2\le4p^2K.
+\]
+Define $Z_p(s)=p k_{1+\lfloor s/p\rfloor}$ for $0\le s\le C$. On the event $pH(0)\le \Lambda+1$, all its values lie in $[0,\Lambda+1]$. Write $\|\varphi\|_\infty$ for the supremum there. By the recursion and integration of this step function,
+\begin{align*}
+ &\sup_{s\le C}\left|Z_p(s)-pH(0)+\int_0^s \varphi(Z_p(v))\,dv\right|\\
+ &\hspace{12mm}\le
+ \max_{m\le K}\left|p\sum_{j=1}^m(I_j-b_j)\right|
+       +C\Delta_p+p\|\varphi\|_\infty .
+\end{align*}
+The final term bounds a partial step. The right side vanishes in probability and the event has probability tending to one. Each $\varphi$ is Lipschitz on this interval, nonnegative and zero at zero, so the solution of $z'=-\varphi(z)$ with $z(0)=\Lambda$ stays in $[0,\Lambda]$. Gronwall's inequality gives $\sup_{s\le C}|Z_p(s)-z(s)|\to0$ in probability. In the order of the table, the solutions are
+\[
+ \log(1+(\alpha/\bar\alpha)e^{-s}),\qquad \Lambda e^{-\alpha s/\Lambda},\qquad
+ -\log(1-\alpha e^{-\bar\alpha s}).
+\]
+
+\textbf{Return to calendar time and recover the tails.}
+The scaled number $U_p(t)$ of marked patients remaining at $t$ equals $Z_p(pD(t))$ whenever $pD(t)\le C$. With probability tending to one this covers $[0,T]$. The uniform clock estimate and continuity of $z$ give uniform convergence in probability to $z(t)$ there, without independence between clock and cohort. Since $0\le U_p(t)\le pH(0)$, the second moment bound gives convergence of expectations at each $t$.
+
+The patients still marked at $t$ are exactly the hard patients then waiting longer than $t/(np)$, almost surely. By stationarity and the occupation identity in Theorem~\ref{convex},
+\[
+ G_p(t):=\E U_p(t)=\lambda\E[(npT_H-t)_+]\ \longrightarrow\ z(t).
+\]
+For $0<v<t$, integration of the nonincreasing survival probability gives
+\[
+ \frac{G_p(t)-G_p(t+v)}{v}
+ \ \le\ \lambda\Pp(npT_H>t)\
+ \le\ \frac{G_p(t-v)-G_p(t)}{v}.
+\]
+Letting $p\downarrow0$ and then $v\downarrow0$ gives $-z'(t)/\lambda$ for the limiting survival probability. At zero the exact probabilities of waiting are $q^d$ for Chain and $\E q^{N_{\rm U}}$ for Unpaired. These converge respectively to $e^{-x}$ and $e^{-\Lambda}$, each equal to its model's $\alpha/\lambda$. Substitution gives \eqref{old}--\eqref{new}. Since $z(t)\downarrow0$, each survival integral is $z(0)/\lambda=\Lambda/\lambda$.
+\end{proof}
+
+With a common priority rule, each expression increases strictly in $\alpha$ at every finite $t$ (for the recent rule write the factor after $\alpha/\lambda$ as $[1+(e^{\bar\alpha t}-1)/\bar\alpha]^{-1}$; for the uniform rule use that $\alpha/\Lambda$ decreases). Thus the threshold of Theorem~\ref{bridge} also compares the limiting chances of a late match, to leading order.
+
+\textbf{Different priority rules.} For fixed $d$, the limiting survival curves of longest-waiting Chain and uniform Unpaired cross exactly once: their log ratio starts at $\log(1+\lambda)$, is strictly concave and tends to minus infinity, since the Unpaired exponential rate is below one. At $\lambda=1/2$, equating $2/(1+e^t)$ and $(2/3)\exp[-t/(3\log(3/2))]$ gives $t\simeq6.164$. This does not mean that switching to Chain is needed to improve the tail: applying longest-waiting priority to Unpaired gives the smaller tail in this comparison. The rest of the paper therefore compares the mechanisms under the \emph{same} priority rule.
+
+\section{A shorter mean can accompany a heavier tail under the same priority}\label{ultimate}
+\signpost{This is the central section. Theorem~\ref{ult} gives the exact rate at which each mechanism's late-deadline risk decays; Theorem~\ref{classification} uses it to classify every deadline when easy matches are certain; Proposition~\ref{onebridge} and Corollary~\ref{density} say how often one extra bridge position is needed; Proposition~\ref{finitecross} and Figure~\ref{fig:reversal} give certified examples; Section~\ref{envelopes} treats imperfect easy compatibility.}
+
+Give both mechanisms longest-waiting priority. The leading comparison in Theorem~\ref{tails} leaves one case undecided: near the bridge count at which the two means tie, does a number of bridges sufficient for the mean also suffice at very late deadlines? The answer depends on a second-order correction. Let $D_X(j)$ be the probability that a stationary hard arrival is still waiting after $j$ further arrivals under mechanism $X$, counting a possible immediate match at entry, and $S_X(t)=\Pp(np T_H>t)$ at finite $p$. The deadline in ordinary time is $t/(np)$, and $S_X(t)=\sum_j D_X(j)\,e^{-t/p}(t/p)^j/j!$ (Poisson mixing).
+
+\begin{thm}[Late deadlines]\label{ult}
+If $a+b<q$, then $\lim_{t\to\infty} e^t S_X(t)=B_X$, where
+\begin{align}
+ B_{\rm C}&=q^d\,\E[q^{E_{\rm C}}]\,\E[q^{-N_{\rm C}}],&
+ B_{\rm U}&=\E[q^{E_{\rm U}}(q+p q^{H_{\rm U}})].\label{constants}
+\end{align}
+The Unpaired expression needs no extra condition. For fixed $u>0$, $d=L_*/\ell+y$ with $y$ in a bounded set, and $\beta=1-s^2$, as $p\downarrow0$,
+\[
+ B_{\rm C}-B_{\rm U}=(1+\lambda)p(\beta-y)+o(p),
+\]
+uniformly in $y$. Consequently, for $y$ in a compact subinterval of $(\beta/2,\beta)$ and $p$ small enough, Chain has a lower overall and hard mean, yet a greater probability of a hard wait beyond every sufficiently late deadline.
+\end{thm}
+\begin{proof}
+\textbf{Chain.} Tag a hard arrival. It misses the bridges with probability $q^d$, independently of the waiting pool. In that event run a reference process without the tag from the original stationary state, with the next arrival as its first step. This is possible because the tag's donor waits unused until the tag is served. Older hard patients take precedence over the tag, and a donor decision serving one of them requires no tag test. Every decision serving a younger hard patient or an easy patient, and every terminal failure, needs an independent miss for the tag to survive. This constructs the survival event by revealing extra independent bits along the reference path.
+
+Let $E_0$ count the initial easy patients. After $j$ steps let $Y_j$ count the younger hard patients still waiting, and $E_j$ all easy patients still waiting. If there have been $b_H,b_E$ births, there were $j-b_H-b_E$ triggers, $b_H-Y_j$ younger hard services and $E_0+b_E-E_j$ easy services. Each trigger ends with one failure. Hence
+\begin{equation}\label{chainD}
+ q^{-j}D_{\rm C}(j)=q^d\,\E[q^{E_0}q^{-Y_j-E_j}].
+\end{equation}
+The last initial hard patient leaves by the next empty visit, which is almost surely finite. The count chain is mixing on its recurrent class, since it regenerates and can hold at zero. For bounded functions of the terminal counts this gives asymptotic independence from $E_0$, by conditioning on the initial counts.
+
+To remove the boundedness restriction, dominate the total by a queue that has birth probability $a+b$ and performs one run $F_q$ on every trigger. At each common size the actual chance to continue is at least $1-q^N$. Couple by common uniforms at each successive level, so a larger comparison queue cannot finish below the smaller actual queue. Starting both empty and passing to stationarity gives the domination. The comparison queue has the single-run law of Section~\ref{runs} with parameter $z=a+b$ (the same stationary weight check), so
+\[
+ \E q^{-N_{\rm C}}\le\frac{1}{1-(a+b)/q}<\infty ,
+\]
+where the product for $G(1/q)$ telescopes. Since $Y_j+E_j\le N_j$ and the reference process is stationary, the variables in \eqref{chainD} are uniformly integrable. Truncating first and then removing the truncation proves the product formula in \eqref{constants} as the limit of $q^{-j}D_{\rm C}(j)$.
+
+\textbf{Unpaired.} Given $(H,E)$, entry requires a miss of probability $q^{H+E}$. Independently the tag's donor serves one older hard patient with indicator $I$ of mean $1-q^H$. Set $O_0=H-I$. At each subsequent arrival $O$ decreases by one with probability $1-q^O$ until it reaches zero. Each of the $j-O_0+O_j$ donors that do not serve an older hard patient must miss the tag. Thus
+\begin{equation}\label{unpD}
+ q^{-j}D_{\rm U}(j)=\E[q^{E+I+O_j}]\ \uparrow\ \E[q^{E+I}]=B_{\rm U}.
+\end{equation}
+For either mechanism, Poisson mixing gives $e^t S_X(t)=\E[q^{-J}D_X(J)]$ with $J$ Poisson of mean $qt/p$. The convergent sequences are bounded, proving the calendar limits.
+
+\textbf{Moving bridge count.} For a lower bound, $q^{-h}=\sum_{k=0}^h q^{-k} f_k(h)$ by induction, factoring $1-q^h$ from the positive-index terms. Therefore
+\[
+ \frac{1}{1-a/q}\le\E q^{-H_{\rm C}}\le\E q^{-N_{\rm C}}\le\frac{1}{1-(a+b)/q}
+\]
+by Theorem~\ref{rep}. Near the boundary $a=(1-s)q^y$, while $b$ and the mean easy counts in both systems vanish exponentially or are zero. Moreover $1-q^E\le pE$ and $\E q^{H_{\rm U}}\to s$ by hard flow balance. Expanding the two exact constants gives
+\[
+ B_{\rm C}=\frac{q^d}{1-a/q}+o(p)=1+[\lambda-(1+\lambda)y]p+o(p),
+ \qquad B_{\rm U}=1-(1-s)p+o(p),
+\]
+with errors depending on $y$ only through $a$. Subtract and use \eqref{boundary}. The interval is attainable with integer $d$ by taking $p=1-\exp[-L_*/(d-y)]$ along increasing integers.
+\end{proof}
+
+Thus the correction to the real-valued bridge threshold is twice as large for the ultimate tail ($\beta$) as for the mean ($\beta/2$). This is an order-one difference in positions and need not change the rounded decision. The limits take $t\to\infty$ at each fixed $p$ first; they give no uniform deadline by which the reversal must occur. The excluded case $a+b=q$ corresponds to $u=p$, $d=1$, where the moment argument does not apply.
+
+\subsection{An exact classification at every deadline when easy matches are certain}\label{classsection}
+When easy compatibility is certain ($u=1$), two scalar comparisons determine the order of the entire pair of survival curves. The first asks how often a hard arrival must wait at all; the second compares the late-deadline constants of Theorem~\ref{ult}.
+
+\begin{thm}[Single crossing under common longest-waiting priority]\label{classification}
+Suppose $u=1$. Write $w=\E q^{N_{\rm U}}$ and $\Delta(t)=S_{\rm C}(t)-S_{\rm U}(t)$. For every $p,\lambda\in(0,1)$ and integer $d\ge1$ exactly one of the following holds.
+\begin{enumerate}
+\item If $q^d\ge w$, then $\Delta(t)>0$ for every $t>0$, with $\Delta(0)=q^d-w$.
+\item If $q^d<w$ and $B_{\rm C}\le B_{\rm U}$, then $\Delta(t)<0$ for every finite $t\ge0$.
+\item If $q^d<w$ and $B_{\rm C}>B_{\rm U}$, there is a unique $t_*>0$ with $\Delta(t_*)=0$. The difference is negative before $t_*$ and positive afterwards.
+\end{enumerate}
+Here $B_{\rm C}=q^d/(1-\lambda q^{d-1})$. In particular, Chain has weakly lower risk at every deadline exactly when
+\[
+ q^d\le\tau:=\frac{B_{\rm U}}{1+(\lambda/q)B_{\rm U}} .
+\]
+\end{thm}
+
+\begin{proof}
+\textbf{Chain.}
+In the reference process of Theorem~\ref{ult}, the younger count $Y_j$ evolves as a Chain started empty. Indeed a birth adds one younger patient. During a trigger, follow the donor searches until one fails on the older group; this happens after finitely many searches, and the failing donor has fresh independent edges to the younger group. Failure there ends the chain; success removes a younger patient and the procedure repeats with a fresh donor. Thus a trigger applies $F_q$ to the younger count, however many older patients remain. By \eqref{eig},
+\[
+ \E f_k(Y_{j+1})=q^k\E f_k(Y_j)+a(1-q^k)\E f_{k-1}(Y_j),\qquad k\ge1 .
+\]
+Induction gives $\E f_k(Y_j)=a^k f_k(j)$ for all $k\ge0$. Using the identity for $q^{-h}$ in the proof of Theorem~\ref{ult},
+\[
+ q^{-j}D_{\rm C}(j)=q^d\E q^{-Y_j}
+ =\sum_{k=0}^j q^{-k} f_k(j)x_k,\qquad x_k=q^d a^k .
+\]
+
+\textbf{Unpaired.}
+Let $P$ be the transition matrix of $O_j$ in Theorem~\ref{ult}, with $P(h,h-1)=1-q^h$ for $h>0$ and $P(h,h)=q^h$. Set $g_k(h)=q^h f_k(h)$. Write $\pi_h=\Pp((H,E)=(h,0))$ and $e=\Pp((H,E)=(0,1))$; at $u=1$ these are all the accessible states. The weights of $O_0=H-I$ including the factor $q^{E+I}$ are
+\[
+ \omega_h=q^h\pi_h+q(1-q^{h+1})\pi_{h+1}+\ind_{\{h=0\}}q e .
+\]
+In particular $\sum_h \omega_h=B_{\rm U}$. The stationary ratios in Appendix~\ref{finiteold} give $\omega_0=\pi_0[1+q(1-\lambda)]/(1-\lambda q)$ and $\omega_h=\pi_h q^h/(1-\lambda q^{h+1})$ for $h\ge1$. Hence for all $h\ge0$,
+\[
+ \frac{\omega_{h+1}}{\omega_h}=\frac{\lambda q^{2h+1}}{(1-q^{h+1})(1-\lambda q^{h+2})}.
+\]
+Direct substitution gives $P g_k=q^k g_k+(q^{-1}-q^k)g_{k+1}$, and induction using \eqref{eig} gives
+$P^j g_0=\sum_{k=0}^j q^{-k} f_k(j)g_k$. Therefore
+\[
+ q^{-j}D_{\rm U}(j)=\sum_h \omega_h (P^j g_0)(h)
+ =\sum_{k=0}^j q^{-k} f_k(j)y_k,\qquad y_k=\sum_h \omega_h g_k(h).
+\]
+Putting $z_k=q^{-k}(x_k-y_k)$ gives
+\begin{equation}\label{triangle}
+ q^{-j}\big[D_{\rm C}(j)-D_{\rm U}(j)\big]=\sum_{k=0}^j f_k(j)z_k,
+ \qquad \sum_{k\ge0} z_k=B_{\rm C}-B_{\rm U}.
+\end{equation}
+The last sum converges absolutely, by monotone convergence applied to each mechanism separately as $j\to\infty$.
+
+\textbf{Order of the coefficients.}
+The ratio $y_{k+1}/y_k$ is the expectation of $1-q^i$ under probabilities proportional to $\omega_{k+i}g_k(k+i)$ on $i\ge0$. Adjacent probability ratios are
+\[
+ \frac{\lambda q^{2k+2i+2}}{(1-q^{i+1})(1-\lambda q^{i+k+2})}.
+\]
+They decrease strictly with $k$ and tend uniformly to zero. So the law for $k+1$ has a likelihood ratio relative to the law for $k$ that decreases strictly in $i$; it gives a smaller expectation of the strictly increasing function $1-q^i$. Geometric comparison gives concentration at zero as $k\to\infty$. Hence $y_{k+1}/y_k$ decreases strictly to zero, while $x_{k+1}/x_k=a>0$.
+
+We have $x_0=q^d$ and $y_0=w$. If $x_0<y_0$, the ratios $x_k/y_k$ are eventually increasing to infinity, with at most an initial decrease. The $z_k$ therefore change sign only once, from negative to positive, allowing a zero at the transition. If $x_0\ge y_0$, the first ratio already suffices. To see this, write $\sigma=\lambda w+e$. An arriving patient joins with probability $\sigma$, since $e=(1-\lambda)\pi_0$. By stationary flow balance the incoming donor serves someone with probability $\sigma$, hence $B_{\rm U}=1-p\sigma$. The donor misses with probability $\sum_h\pi_h q^h=w-qe$, so $(1+\lambda)w=1-pe$. By Cauchy--Schwarz,
+\[
+ \frac{y_1}{y_0}\le 1-\frac{w}{B_{\rm U}}<\lambda w\le a,
+ \qquad
+ w-B_{\rm U}(1-\lambda w)=p\lambda w(1-\sigma)>0 .
+\]
+(The middle inequality is the displayed identity divided by $B_{\rm U}$; the last uses $a=\lambda q^d\ge\lambda w$ in this case.) Since $y_{k+1}/y_k$ decreases, $y_k/x_k$ decreases, so $z_k>0$ for all $k\ge1$ in this case, proving the first assertion after Poisson mixing. It also forces $B_{\rm C}>B_{\rm U}$.
+
+\textbf{From coefficients to deadlines.}
+Suppose $x_0<y_0$ and let $m$ be the first positive index of $z_k$. Since $f_k(j)$ decreases in $k$ to zero, a nonpositive sum $\sum_k z_k$ gives a strictly negative row in \eqref{triangle} for every finite $j$: for $j\ge m$ compare all weights to $f_m(j)$, using $f_0(j)>f_m(j)$ and $z_0<0$. This proves the second assertion. For a positive sum the rows eventually become positive. Once a row at $j\ge m$ is nonnegative, the next is strictly positive since
+\[
+ \frac{f_k(j+1)}{f_k(j)}=\frac{1-q^{j+1}}{1-q^{j+1-k}},\qquad 0\le k\le j,
+\]
+increases in $k$ and the new term is positive. Thus the discrete differences have a single change of sign. If $l$ is their first positive index and $v=t/p$, then
+\[
+ v^{-l}e^v\Delta(pv)=\sum_{j\ge0}\big[D_{\rm C}(j)-D_{\rm U}(j)\big]\frac{v^{j-l}}{j!}
+\]
+increases strictly on $v>0$, term by term. The difference starts negative and is eventually positive by Theorem~\ref{ult}; continuity proves the unique crossing. Finally, solving $B_{\rm C}\le B_{\rm U}$ gives the displayed threshold.
+\end{proof}
+
+\begin{prop}[One extra bridge]\label{onebridge}
+Under the assumptions of Theorem~\ref{classification}, for fixed $p,\lambda$ there is at most one integer bridge count with a crossing. If Chain weakly wins on mean hard wait, one additional bridge always suffices to win at every deadline. For some parameters it is necessary.
+\end{prop}
+\begin{proof}
+The identity in the proof above gives $w-B_{\rm U}(1-\lambda w)=p\lambda w(1-\sigma)<pw$. Hence $qw<B_{\rm U}(1-\lambda w)$, equivalently $qw<\tau$. Also $B_{\rm U}(1-\lambda w/q)<B_{\rm U}(1-\lambda w)<w$, so $\tau<w$. A crossing requires $\tau<q^d<w$. The next bridge makes $q^{d+1}<qw<\tau$, ruling out another crossing. If the mean hard wait is no larger in Chain, $q^d\ge w$ is impossible by integrating the first case of the theorem. Necessity in some instances follows from Proposition~\ref{finitecross}.
+\end{proof}
+
+How often is the extra bridge necessary? Theorems~\ref{bridge} and~\ref{ult} place the real-valued thresholds for the mean and for the late tail at $L_*/\ell+\beta/2$ and $L_*/\ell+\beta$. An integer falls between them for a fraction $\beta/2$ of the possible positions of $L_*/\ell$ relative to the integers, and these positions spread out evenly as $p$ varies.
+
+\begin{cor}[Frequency of a necessary extra bridge]\label{density}
+Fix $\lambda\in(0,1)$ and $u=1$. For $p\in(0,1)$ let $d_{\rm m}(p)$ be the least integer $d$ at which Chain's mean hard wait is no larger than Unpaired's, and $d_{\rm t}(p)$ the least integer at which Chain has weakly lower hard waiting risk at every deadline. Then $d_{\rm t}\in\{d_{\rm m},d_{\rm m}+1\}$, and if $p$ is drawn uniformly from $(\epsilon/2,\epsilon)$,
+\[
+ \Pp\big(d_{\rm t}(p)=d_{\rm m}(p)+1\big)\ \longrightarrow\ \frac{\beta}{2}=\frac{\lambda(2+\lambda)}{2(1+\lambda)^2}\qquad(\epsilon\downarrow0).
+\]
+\end{cor}
+\begin{proof}
+Both comparisons are monotone in $d$: Chain's mean hard count $\m_q(\lambda q^d)$ and $B_{\rm C}=q^d/(1-\lambda q^{d-1})$ decrease in $d$, and Unpaired does not depend on $d$. So $d_{\rm m}$ is well defined, and $d_{\rm m}\le d_{\rm t}\le d_{\rm m}+1$ by the first case of Theorem~\ref{classification} and Proposition~\ref{onebridge}. For $d\ge d_{\rm m}$ we have $q^d<w$ (otherwise the first case gives $\Delta>0$ and a strictly larger mean), so by Theorem~\ref{classification} $d_{\rm t}=\max(d_{\rm m},d_{\rm B})$, where $d_{\rm B}$ is the least integer with $B_{\rm C}\le B_{\rm U}$. Hence the extra bridge is needed exactly when $d_{\rm B}>d_{\rm m}$.
+
+Write $d=L_*/\ell+y$ and let $\phi\in[0,1)$ be the fractional part of $-L_*/\ell$, so that the integers have $y\in\phi+\mathbb Z$. Fix $\delta\in(0,\beta/4)$. By \eqref{boundary}, which holds for the hard counts, and by Theorem~\ref{ult}, uniformly for $y\in[-2,2]$ and all small $p$: Chain wins on the mean if $y\ge\beta/2+\delta$ and loses if $y\le\beta/2-\delta$; and $B_{\rm C}\le B_{\rm U}$ if $y\ge\beta+\delta$, while $B_{\rm C}>B_{\rm U}$ if $y\le\beta-\delta$. By monotonicity in $d$ only $y\in[-2,2]$ matters, since $0<\beta/2<\beta<1$. If $\phi\in[\beta/2+\delta,\beta-\delta]$, the integer with $y=\phi$ wins the mean but has $B_{\rm C}>B_{\rm U}$, while the one with $y=\phi-1<0$ loses the mean; so $d_{\rm B}>d_{\rm m}$. If $\phi\notin[\beta/2-\delta,\beta+\delta]$, no point of $\phi+\mathbb Z$ lies in $[\beta/2-\delta,\beta+\delta]$, so the least point above $\beta/2$ is also the least above $\beta$, and $d_{\rm B}\le d_{\rm m}$. Hence the probability in question lies within $4\delta+o(1)$ of $\Pp(\phi\in[\beta/2,\beta])$.
+
+Finally, $\psi(p)=L_*/\ell(p)$ is smooth and decreasing on $(\epsilon/2,\epsilon)$ with $|\psi'(p)|\ge L_*/(2p^2)$ and $|\psi''(p)|/\psi'(p)^2=O(p)$. Split $(\epsilon/2,\epsilon)$ at the points where $\psi$ is an integer. There are $\Theta(1/\epsilon)$ pieces, on each of which $\psi'$ varies by a factor $1+O(\epsilon)$, so on each piece $\phi$ is uniform up to a relative error $O(\epsilon)$; the two end pieces have total length $O(\epsilon^2)$. Thus $\Pp(\phi\in[\beta/2,\beta])\to\beta/2$. Let $\delta\downarrow0$.
+\end{proof}
+
+The fraction is $0.278$ at $\lambda=1/2$ and $0.346$ at $\lambda=0.8$. A floating-point check with 3,000 random values of $p$ in each of $(0.005,0.01)$, $(0.00125,0.0025)$ and $(0.0005,0.001)$ found frequencies of $0.270$, $0.294$, $0.277$ at $\lambda=1/2$ and $0.352$, $0.344$, $0.345$ at $\lambda=0.8$ (\texttt{code/ext/density.py}).
+
+\begin{prop}[Two certified reversals]\label{finitecross}
+For $u=1$ and the parameters below, Chain has a smaller mean wait overall and within the hard group. Its hard waiting risk starts lower, crosses the Unpaired risk exactly once, and then stays higher at all later finite deadlines. Differences subtract Unpaired from Chain; counts and risk differences are rounded to nearest.
+\begin{center}\small
+\begin{tabular}{rrrrrrr}\toprule
+$\lambda$&$p$&$d$&$\Delta\E H$&$10^5\Delta S(1)$&$10^5\Delta S(2)$&Crossing $t$\\\midrule
+0.47&0.10&4&$-0.03985$&$-261.21$&$139.28$&1.37207618\\
+0.60&0.25&2&$-0.04662$&$-707.49$&$391.46$&1.39019822\\\bottomrule
+\end{tabular}
+\end{center}
+\end{prop}
+\begin{proof}
+Appendix~\ref{finiteold} gives the rational enclosures and the one-sign-change argument covering infinitely many arrival counts; \texttt{code/deadline-ag} is the executable certificate. At $u=1$ no easy patient waits in Chain, so the strict hard-count comparison also gives the overall sign.
+\end{proof}
+
+In the second row the Chain entry risk is $q^d=0.75^2=0.5625$, and the mean hard counts are $1.704228$ (Chain) and $1.750846$ (Unpaired). In both rows the first bridge count at which Chain wins on mean hard wait is the one shown, so the extra bridge of Proposition~\ref{onebridge} is necessary there.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig-reversal.pdf}
+\caption{Chain minus Unpaired for $(\lambda,p,u,d)=(0.6,0.25,1,2)$, both with longest-waiting priority, against scaled time $t$ (one unit is four mean interarrival times here). A positive difference favours Unpaired. In the shaded interval fewer hard patients are still waiting in Chain, but their total remaining wait per original hard arrival is higher: the two comparisons switch at different deadlines (0.463 and 1.390). Dots use the certified enclosures; curves illustrate the same Poisson mixtures.}\label{fig:reversal}
+\end{figure}
+
+The excess-time crossings for the two rows are $0.52410$ and $0.46303$. In Figure~\ref{fig:reversal}, at $t=1$ the difference is $-707.49$ per 100,000 for the probability of still waiting but $+0.008589$ for the expected excess on the scaled clock. At $\lambda=0.8$ and $p=0.01$, the first strict win on mean hard wait is at 59 bridges and the first win at every deadline is at 60. For $\lambda=0.5$ at the same $p$ both answers are 41. The calculator in \texttt{code/bridgecalc} returns certified decisions of this kind.
+
+\begin{rem}[Size of the reversal at small $p$]\label{magnitude}
+The reversal is an order-one-bridge, order-$p$ effect (Theorem~\ref{ult}). At $\lambda=0.8$, $p=0.01$, $d=59$, Chain's hard waiting risk is lower by 287 per 100,000 at entry; the curves cross near $t\approx1.85$, and afterwards Chain is higher by at most 10.3 per 100,000, near $t\approx2.64$ (double-precision calculation with two truncation levels agreeing to $10^{-15}$; \texttt{code/ext/magnitude.py}). The example of Figure~\ref{fig:reversal} uses $p=0.25$ to make the effect visible, not because such values are typical of highly sensitised patients.
+\end{rem}
+
+\textbf{Which costs agree?} Under the same assumptions, including $u=1$, Unpaired has weakly lower expected cost for every nondecreasing convex function of the hard wait precisely when its mean hard wait is weakly lower. Necessity uses linear cost. For sufficiency consider $G(z)=\int_z^\infty \Delta(t)\,dt$, the difference in expected excesses for scaled waits. In the crossing case $G$ increases up to the crossing and decreases thereafter to zero, so $G(0)\ge0$ implies $G(z)\ge0$ everywhere. The constant-sign cases follow directly. Conversely Chain wins for all such costs precisely when $B_{\rm C}\le B_{\rm U}$, since otherwise large $z$ favour Unpaired. These statements use the representation of an increasing convex function as a constant, a nonnegative linear term and a nonnegative mixture of $(t-z)_+$. If Chain wins strictly on mean and the curves cross, the excesses switch order exactly once, strictly before the survival probabilities do.
+
+\subsection{What perfect easy compatibility bounds}\label{envelopes}
+\signpost{When easy matches can fail, the classification above is not available. This subsection shows that imperfect easy compatibility moves the two mechanisms in opposite directions, and reports a numerical search for a second crossing.}
+
+\begin{thm}[Opposite effects on hard waits]\label{envelope}
+Keep $p,\lambda,d$ fixed and give both mechanisms longest-waiting priority. Superscripts denote easy compatibility. For $p\le u<1$ and each $j\ge0$,
+\[
+ D_{\rm C}^{u}(j)\ge D_{\rm C}^{1}(j),\qquad D_{\rm U}^{u}(j)\le D_{\rm U}^{1}(j).
+\]
+The first is strict for $j>0$ and the second for $j\ge0$. Both also hold for $S_X(t)$, strictly at every $t>0$. Consequently any positive deadline at which Unpaired has weakly lower hard waiting risk under perfect easy compatibility favours Unpaired strictly under imperfect easy compatibility.
+\end{thm}
+\begin{proof}
+\textbf{Chain.}
+In the reference process of Theorem~\ref{ult}, the younger hard patients and all easy patients evolve according to the ordinary Chain count law started with zero hard patients and the stationary easy count. Indeed each search directed to these groups may first serve a finite run of older hard patients, and the first donor failing on that older group has fresh independent edges into both other groups, as in Theorem~\ref{classification}. Write $P$ for the easy transition matrix \eqref{kernel}. Set
+\[
+ m_k(j,l)=\E[q^{E_0-E_j}f_k(Y_j)\ind_{\{E_j=l\}}].
+\]
+At $j=0$, $m_0$ is the stationary easy law and all positive-index vectors vanish. As in \eqref{res}, for $k\ge0$,
+\[
+ m_k(j+1,l)=a(1-q^k)m_{k-1}(j,l)
+ +q^k\sum_i m_k(j,i)P(i,l)q^{(k+1)(i-l)},
+\]
+omitting the first term at $k=0$. The extra power $q^{i-l}$ comes from the change of easy weight.
+
+Expand to time $j$ and sum over $l$. Each term of the expansion is indexed by the set of $k$ steps (a deterministic subset of $\{1,\dots,j\}$) at which the index increases from zero to $k$; on those steps the easy state is unchanged, and on the others the easy chain follows $P$ from stationarity. For a fixed subset, the term is a deterministic factor times the expectation of $q$ raised to a weighted sum of easy-count differences with deterministic weights, and that exponent has mean zero by stationarity. By Jensen's inequality each such expectation is at least one, strictly for $k=0$ and $j>0$ since $E_0-E_j$ is then nonconstant. The expectations are finite because the easy count can increase by at most one per step. Replacing every expectation by one leaves exactly the perfect-compatibility recursion, hence $\sum_l m_k(j,l)\ge a^k f_k(j)$. Sum with weights $q^{-k}$ and multiply by $q^d$ to obtain the first comparison.
+
+\textbf{Unpaired.}
+Write $p_h=\Pp(H=h)$ and $v_h=\E[q^E\mid H=h]$. Balancing hard-count transitions across level $h$ gives
+\[
+ \frac{p_{h+1}}{p_h}
+ =\frac{\lambda q^{2h}v_h}{(1-q^{h+1})(1-\lambda q^{h+1}v_{h+1})}.
+\]
+For $h\ge1$ insert $v_h,v_{h+1}\le1$ to obtain the ratio at $u=1$. For $h=0$, every easy arrival at the empty pool moves $(0,0)$ to $(0,1)$, and the flow out of $(0,1)$ is at most one per step, so $\Pp(H=0,E=1)\ge(1-\lambda)\Pp(H=0,E=0)$ and
+$v_0\le[1+(1-\lambda)q]/(2-\lambda)$,
+again its value at $u=1$. With $u<1$ the state $(0,2)$ is reached by two consecutive easy arrivals to the empty pool when both cross-edges fail; its positive mass gives strict inequality for $v_0$, hence for the first ratio. The ratio of the two hard-count mass functions therefore decreases weakly in $h$ and is nonconstant. This gives strict stochastic domination by the perfect-compatibility hard count.
+
+At an ordinary post-arrival epoch mark every waiting hard patient and let $R_j$ count those still present after $j$ further arrivals. Under longest-waiting priority the marked patients are served before anyone who arrives later, so the marked count falls by one with probability $1-q^{R_j}$ at each step, at every $u$; this transition preserves stochastic order by common uniforms. Stationarity gives
+\[
+ \E R_j=\lambda\sum_{k\ge j} D_{\rm U}^{u}(k),
+ \qquad \lambda D_{\rm U}^{u}(j)=\E(R_j-R_{j+1})=\E(1-q^{R_j}).
+\]
+The first identity sums the contributions of arrivals at and before the marking epoch. A strict initial ordering persists with positive probability at any finite $j$, since any two finite counts can both remain unchanged. This proves the second comparison. Poisson mixing preserves the conclusions.
+\end{proof}
+
+The comparisons use $u=1$ as a common endpoint. They do not order two arbitrary imperfect values of $u$, and they do not compare easy waits or total means. Integrating the strict inequalities gives opposite changes in hard means, which by Theorem~\ref{convex} hold for every within-type priority rule. In words: if Chain already loses at some deadline when easy matches are certain, it loses there by more when they are not. What Theorem~\ref{envelope} cannot rule out is a second crossing at $u<1$ inside the range where Chain wins at $u=1$.
+
+Two consequences follow for imperfect easy compatibility. First, the first case of Theorem~\ref{classification} survives unchanged: write $w^{(1)}$ for the Unpaired entry risk at $u=1$; if $q^d\ge w^{(1)}$, then for every $u\in[p,1)$ Chain has strictly higher hard waiting risk at every positive deadline, since $S^u_{\rm C}\ge S^1_{\rm C}>S^1_{\rm U}\ge S^u_{\rm U}$. Second, away from equality of the late-deadline constants, the other two patterns persist when easy compatibility is close to one. (At equality, $B^u_{\rm C}$ rises and $B^u_{\rm U}$ falls as $u$ decreases below one, so the pattern ``Chain better at every deadline'' turns into a crossing.)
+
+\begin{prop}[Persistence near perfect easy compatibility]\label{persist}
+Fix $\lambda,p$ and $d$, give both mechanisms longest-waiting priority, and write $w^{(1)},B^1_{\rm C},B^1_{\rm U}$ for the quantities of Theorem~\ref{classification} at $u=1$. Suppose $q^d<w^{(1)}$ and $B^1_{\rm C}\ne B^1_{\rm U}$. Then there is $u_1<1$ such that for every $u\in(u_1,1)$ the difference $S^u_{\rm C}-S^u_{\rm U}$ has the same sign pattern as at $u=1$: negative at every deadline if $B^1_{\rm C}<B^1_{\rm U}$, and exactly one sign change, from negative to positive, if $B^1_{\rm C}>B^1_{\rm U}$.
+\end{prop}
+\begin{proof}
+Write $\Delta^u=S^u_{\rm C}-S^u_{\rm U}$. Since $a=\lambda q^d<q$, fix $\epsilon>0$ and $u_0<1$ with $z_0:=a+(1-\lambda)(1-u_0)^d<q^{1+\epsilon}$; below, $u\in[u_0,1]$.
+
+\emph{Uniform moments and mixing.} The comparison queue in the proof of Theorem~\ref{ult} has the single-run law with parameter $a+b\le z_0$, so its product formula gives $\sup_u\E^u q^{-(1+\epsilon)N_{\rm C}}<\infty$. Every arrival triggers a chain with probability $g\ge1-z_0$, and given a trigger all waiting patients are served with probability at least $\prod_{m\ge1}(1-q^m)^2$, because each successive search for a hard or an easy patient succeeds with probability at least $1-q^m$ when $m$ such patients wait ($r\le q$). This Doeblin bound is uniform in the state and in $u$, with constants $C$ and $\rho<1$ independent of $u$. In the reference process of \eqref{chainD} the younger and easy counts together equal the whole count from its first empty visit onwards, and the Doeblin bound makes that visit, and coupling with an independent stationary copy afterwards, occur by step $j$ except with probability at most $C\rho^j$. Using this, H\"older's inequality with the uniform $(1+\epsilon)$-moments gives $|q^{-j}D^u_{\rm C}(j)-B^u_{\rm C}|\le C'\rho'^j$ uniformly in $u$. For Unpaired, \eqref{unpD} gives $0\le B^u_{\rm U}-q^{-j}D^u_{\rm U}(j)\le\Pp(O_j>0)$, where $O$ decreases by one with probability $1-q^{O}\ge p$ while positive and $O_0\le H_{\rm U}\le_{\rm st}I$ by Lemma~\ref{unbound}; the bound is again uniform in $u$. Since $e^tS^u_X(t)=\E[q^{-J}D^u_X(J)]$ with $J$ Poisson of mean $qt/p$, it follows that $e^tS^u_X(t)\to B^u_X$ as $t\to\infty$, uniformly in $u\in[u_0,1]$.
+
+\emph{Continuity in $u$.} The transition probabilities of both count chains are continuous in $u$, and the drift bounds of Section~\ref{model} and the moment bound above are uniform on $[u_0,1]$. The stationary laws are therefore tight, every limit point as $u\to u'$ is stationary for the limiting kernel, and uniqueness gives weak continuity; the uniform $(1+\epsilon)$-moments extend this to the unbounded functionals in \eqref{constants} and \eqref{chainD}. Each $D^u_X(j)$ is a finite-step functional of the stationary law with continuous transition probabilities, so it is continuous in $u$, and with the uniform convergence in $j$ so is $B^u_X$. Because $|D^u_X(j)|\le1$, the Poisson mixtures $S^u_X$ and their derivatives $S^{u\prime}_X(t)=p^{-1}\sum_j[D^u_X(j+1)-D^u_X(j)]e^{-t/p}(t/p)^j/j!$ converge uniformly on each compact interval of deadlines as $u\to1$.
+
+\emph{Conclusion.} Let $c=|B^1_{\rm C}-B^1_{\rm U}|>0$. By the two previous steps there are $T$ and $u_1$ such that $|e^t\Delta^u(t)-(B^1_{\rm C}-B^1_{\rm U})|<c/2$ for all $t\ge T$ and $u\in(u_1,1)$, so $\Delta^u$ has the sign of $B^1_{\rm C}-B^1_{\rm U}$ beyond $T$. On $[0,T]$, if $B^1_{\rm C}<B^1_{\rm U}$ then $\Delta^1\le-\kappa<0$ by Theorem~\ref{classification} (note $\Delta^1(0)=q^d-w^{(1)}<0$), and uniform convergence keeps $\Delta^u$ negative. If $B^1_{\rm C}>B^1_{\rm U}$, let $t_*$ be the crossing at $u=1$. With $l$ and $v=t/p$ as in the proof of Theorem~\ref{classification}, differentiating $v^{-l}e^v\Delta^1(pv)$ term by term gives a sum of nonnegative terms in which the term $j=0$ is strictly positive, so $\Delta^{1\prime}(t_*)>0$. Choose $\eta>0$ with $\Delta^{1\prime}\ge\kappa>0$ on $[t_*-\eta,t_*+\eta]$ and $|\Delta^1|\ge\kappa'>0$ on the rest of $[0,T]$. For $u$ close enough to one, $\Delta^u$ is within $\kappa'/2$ of $\Delta^1$ and $\Delta^{u\prime}$ within $\kappa/2$ of $\Delta^{1\prime}$ on $[0,T]$; hence $\Delta^u$ has exactly one zero in $[0,T]$, where it crosses from negative to positive.
+\end{proof}
+
+Proposition~\ref{persist} is local: it gives no explicit $u_1$, and it does not say whether a second crossing can appear far from $u=1$.
+
+\textbf{A numerical search at $u<1$.} The proof of Theorem~\ref{classification} does not carry over, because at $u<1$ Chain's coefficients $\E[q^{E_0-E_j}f_k(Y_j)]$ are no longer of the product form $a^kf_k(j)$. We therefore searched numerically for two sign changes (Appendix~\ref{search}). The calculation propagates the exact tagged-arrival recursions \eqref{chainD} and \eqref{unpD} in double precision, with truncation errors checked. Across 1,191 settings with $\lambda\in\{0.2,0.4,0.5,0.6,0.8\}$, $p\in\{0.1,0.2,0.3,0.5\}$, $u$ from $p$ to $0.9975$ and bridge counts up to 20, no setting had more than one sign change, on the deadline scale or the arrival scale; all three patterns of Theorem~\ref{classification} occurred (208, 886 and 97 settings). A targeted search at 145 further settings, with $\lambda$ up to $0.9$ and $u$ from $p$ upward, chose $p$ so that the two entry risks tie and then moved $p$ by $\pm0.1\%$: every time the pattern switched from ``Chain worse at every deadline'' to a single crossing, exactly as at $u=1$. This is evidence, not proof: a second crossing could occur outside the grid or below its resolution.
+
+\section{Which wait does the programme report?}\label{measure}
+\signpost{A programme can report how long transplant recipients waited or how long entrants spent waiting. This section shows that the priority rule which minimises the expected time beyond every deadline (Theorem~\ref{convex}) makes the first of these summaries look worse.}
+
+A policy that brings long waiters into the group of recipients changes that group's membership. ACHHST's Table~2 reports both kinds of mean. Here we isolate the effect of selection by holding the number matched fixed.
+
+\subsection{One audit date}
+Start empty. At a common observation time take all $m_0>0$ entrants of one type, including those matched on arrival. For each, $w_i$ is time to match or, if still waiting, time since entry. Write $f$ for the fraction matched, $\bar M$ for the mean wait among those matched when $f>0$, $R$ for the mean accrued time among all entrants, and $Q$ for unmatched time per entrant. Let $L_z$ be the time above a chosen threshold $z\ge0$ per entrant. Thus
+\[
+ R=\frac{1}{m_0}\sum_i w_i,\qquad
+ Q=\frac{1}{m_0}\sum_{i\ {\rm waiting}}w_i,\qquad
+ L_z=\frac{1}{m_0}\sum_i(w_i-z)_+,\qquad R=f\bar M+Q.
+\]
+For two observed runs with positive match fractions, write $\Delta$ for run 1 minus run 0. Then
+\begin{equation}\label{account}
+ f_1\Delta \bar M=\Delta R-\Delta Q-\bar M_0\Delta f.
+\end{equation}
+This identity also holds with other exits included in $Q$, counting accrued time to exit. It can be checked before any modelling. In a pooled analysis, compute ratios from pooled sums; a product of two averages over runs generally gives the wrong answer.
+
+\begin{thm}[Selection at a common stop]\label{stop}
+Under the coupling of Theorem~\ref{convex}, without departures other than matches, at every common audit date $f$ and $R$ coincide across priority rules within a mechanism. Longest-waiting priority minimises $Q$ and every $L_z$ and \emph{maximises} $\bar M$ when defined. The most-recent rule has the opposite extremes. The comparison holds within types and for the whole stream.
+\end{thm}
+\begin{proof}
+Match counts agree. The integral of the number waiting divided by $m_0$ is $R$. Terminal sorted ages have the order proved in Theorem~\ref{convex}, so summing them gives the order for $Q$. Integrating the count with age above $z$ instead gives the order for $L_z$. The formula for $R$ gives the reverse order for $\bar M$. For strictness, two hard patients can join at successive arrivals and both be eligible at the next service, with only one of them served before observation. In Chain require a trigger followed by a failure after the first waiting match. If service occurs at time $v$ and observation at $v+h$ with $h>0$, take $z$ between the two ages at $v$. The younger patient, if left waiting, spends strictly less than $h$ above $z$ during this interval; the older patient, if left waiting, spends all of it. The mean among those matched rises when the older is served. Such arrival and compatibility events have positive probability.
+\end{proof}
+
+With equal follow-up after each person's entry, the cut-off dates differ and the integral argument for the common terminal list no longer applies. Equal follow-up can be preferable for a cohort comparison, but it is a different outcome and must be analysed as such; Section~\ref{graphs} shows that its sign can differ.
+
+\subsection{Independent withdrawals}\label{exitsub}
+Change only the following features. Each waiting patient withdraws at an independent constant rate $\delta>0$, common within a type. A waiting Chain pair leaves together, and bridge positions persist. In Unpaired each waiting donor expires independently at rate $\gamma>0$, and patient and donor may leave separately, so the two Unpaired totals can now differ. For a given type in stationarity let $T$ be the time to match or withdrawal, $m=\E T$, and $\mc M$ the event of matching.
+
+\begin{thm}[Selection after complete follow-up]\label{exits}
+Within a mechanism, $m$ and $\Pp(\mc M)=1-\delta m$ do not depend on the within-type priority rule. Longest-waiting priority minimises $\E[(T-z)_+]$ for all $z$ and maximises the mean time among those who match,
+\[
+ \E[T\mid\mc M]=\frac{m-\delta\E[T^2]/2}{1-\delta m}.
+\]
+The most-recent rule has the reverse extremes.
+\end{thm}
+\begin{proof}
+In calendar time measure size by the number of waiting pairs in Chain and by the sum of waiting patients and donors in Unpaired. Its generator drift satisfies $\mc L V\le 2n-cV$, where $c>0$ is the smallest applicable exit rate and $V$ the size. Arrivals have bounded rate and add at most two, so there is no explosion. The drift gives a finite expected hitting time of the finite set on which $2n-cV>-1$. From that set there is a uniformly positive probability of clearing everyone by expiry before the next arrival, and expected excursion lengths are bounded on its finite one-step neighbourhood. This yields positive recurrence and visits to zero. Individual waits are bounded by their own exponential clocks.
+
+Couple type totals, donor counts, fresh tests and exit times. At each patient withdrawal delete the same uniformly chosen rank of its type in all copies. By memorylessness this has the law of independent clocks, and it preserves the componentwise age order. Donor expiries in Unpaired preserve count equality across copies, and new patients see independent fresh edges to those donors. The stationary coupling and occupation argument of Theorem~\ref{convex} now give equal $m$ and the excess inequalities for $T$.
+
+At time $v$ after entry the withdrawal intensity is $\delta$ while waiting, so the measure of exits by withdrawal is $\delta\Pp(T>v)\,dv$ on positive times. Integrating from $z$ to infinity gives $\Pp(\mc M^c,T>z)=\delta\E[(T-z)_+]$. At $z=0$ this gives the match probability. Integration over $z\ge0$ gives $\E[T\ind_{\mc M^c}]=\delta\E[T^2]/2$, proving the formula. Since $\E[T^2]=2\int_0^\infty\E[(T-z)_+]\,dz$, the mean among those matched moves in the stated direction.
+\end{proof}
+
+The effect can be strict for positive withdrawal rates: the event used in Theorem~\ref{stop} can follow an empty visit with no intervening expiry, which creates strictly ordered waiting ages on a time interval of positive expected length. A time-dependent departure hazard, unobserved health differences, or dependence between the exits of a patient and their donor would require a new argument. Even an exactly measured mean time to \emph{any} exit needs a breakdown of how people left.
+
+\section{Numerical checks at a published parameter setting}\label{numerics}
+\signpost{This section checks the asymptotic results against exact finite calculations and large simulations, and records where finite numbers depart from the limits.}
+
+\subsection{Hard waits do depend on easy compatibility at finite $p$}
+ABJM Figure~4 (lower right) uses $\lambda_H=2$, $\lambda_E=1$, $p=0.02$ and varies $u$. ABJM (Section~4.3) read the plot as showing no variation of the hard wait with $u$, citing the limiting heuristic. Table~\ref{tab:abjm} gives stationary calculations for one bridge at the same rates. Numbers are rounded from enclosures whose absolute width is below $1.1\times10^{-9}$ for each count mean and variance.
+\begin{table}[ht]\centering\small
+\caption{Exact stationary values at the ABJM Figure 4 setting ($\lambda_H=2$, $\lambda_E=1$, $p=0.02$, $d=1$).}\label{tab:abjm}
+\begin{tabular}{rrrrrr}\toprule
+$u$&$\E H$&$\E E$&$\V H$&$W_H=\E H/2$&$W=(\E H+\E E)/3$\\\midrule
+0.10&57.651&22.648&368.302&28.826&26.766\\
+0.20&54.806&8.491&180.649&27.403&21.099\\
+0.50&53.563&1.504&105.804&26.781&18.356\\
+1.00&53.390&0&96.047&26.695&17.797\\\bottomrule
+\end{tabular}
+\end{table}
+Between the endpoints, reducing easy compatibility increases the mean number of hard patients waiting by $7.98\%$ and its variance by a factor of $3.83$; the overall mean wait increases by about $50.4\%$. So at these finite probabilities the hard wait does vary with $u$, while the fixed-$u$ limit of Theorem~\ref{mom} remains correct. (At $u=0.1$ the second term of \eqref{expmean} predicts an increase of $6.61$ against the exact $4.26$.) The table involves no digitising of figures. Its variances describe the number waiting, not individual waits.
+
+A separately coded one-bridge simulation with $\lambda=0.5$, $u=0.1$ followed 340,807,361 hard arrivals across four values of $p$. At $p=0.0005$ the simulated $\E H$ was $1385.506$ (Monte Carlo standard error $0.124$), against $1385.554$ from the solver; the simulated $p\V H$ was $1.07058$ ($0.00282$), against $1.07052$.
+
+\subsection{How often does a long wait occur?}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig-waits.pdf}
+\caption{Hard arrivals with $\lambda=0.5$. Plum: Chain; green: Unpaired. Solid lines: longest-waiting priority; dashed: uniform choice. Panel A: limiting survival (Theorem~\ref{tails}) on a log scale; the dot marks the crossing between longest-waiting Chain and uniform Unpaired. Panel B: simulation at $p=0.001$, $u=0.5$, $d=1$ for Chain and the same probabilities for Unpaired; whiskers span $\pm1.96$ Monte Carlo standard errors. The time unit is $1/(np)$.}\label{fig:waits}
+\end{figure}
+At scaled time 5 the simulation finds $1.335\%$ of hard patients still waiting under longest-waiting Chain, against $1.094\%$ under uniform Unpaired. At time 8 the difference has reversed to $-25.28$ per 100,000 (paired standard error $0.57$). Within Unpaired, changing the priority rule from uniform to longest-waiting reduces the estimate at time 8 from $92.06$ to $33.50$ per 100,000, so the tie rule matters more than the mechanism here. Time 8 is a model diagnostic chosen after deriving the curves and before the comparison runs, not a clinical cut-off. The most-recent rule was not simulated; its limit is proved analytically.
+
+Each of the four settings $(\lambda,p)\in\{0.5,0.8\}\times\{0.01,0.001\}$ used 24 independent replications, each with $200/p$ burn-in arrivals and three million enrolment arrivals. All 187,194,864 hard arrivals were followed to their match in all four copies, which share arrival streams within a setting. Standard errors delete one replication at a time. They do not quantify model error or residual initialisation bias.
+
+\subsection{Where a programme would need new evidence}
+ACHHST (Section~3.2) give Unpaired additional priority for patients whose donor has already donated, and their French simulation allows pairwise exchanges alongside chains (their Section~3.3). Their Table~2, columns 3 and 4, reports $18\%$ against $40\%$ transplanted among hypersensitised patients; the mean time among those transplanted is 232 against 281 days, while the end-censored means for the whole subgroup are 736 against 574 days. These comparisons have different denominators, which is the situation of Section~\ref{measure}, and none estimates the tail law of Theorem~\ref{tails}. The ENCKEP simulations of Druzsin et al.\ (2024) also treat waiting time as an explicit criterion with quarterly matching runs, which suggests testing the criterion in a batched model.
+
+The independence of compatibilities is consequential. Suppose a donor can serve either of two waiting patients, an earlier arrival $i$ or a later one $j$. If $j$'s donor can serve $i$ but not the reverse, choosing $j$ clears both, whereas choosing $i$ clears only one. The theorems couple ranks under a fresh-edge law; they give no such guarantee on a particular compatibility graph. Blood group, sensitisation, donor characteristics and knowledge of future links can all break that coupling, as can withdrawals, donor reneging, a finite chain cap or a surgical delay.
+
+\section{Do the reporting effects survive fixed compatibility graphs?}\label{graphs}
+\signpost{The rank coupling of Section~\ref{indiv} gives different donors fresh chances to serve each waiting rank. A fixed graph can break that. This section tests the selection effect of Section~\ref{measure} in a replay of Unpaired that keeps patient identities attached to their edges.}
+
+\subsection{Inputs and paired design}
+Delorme et al.\ (2021, 2022) released synthetic directed compatibility graphs in seven generator families. We use all 4,480 files, 640 per family. They are test instances with 166--285 recipient records each, whose sizes reflect a generator study based on historical pool sizes. No sequence of arrivals is observed, and the files need not be independent. The dynamic design was fixed after inspecting the schema and sample inputs and before calculating replay outcomes; the dated plan is in \texttt{code/graphcheck/design.md} and has no external registration.
+
+All 1,015,560 recipient records had a calculated panel-reactive antibody value (cPRA) between zero and one and at least one associated donor. We define the \emph{priority group} as cPRA $\ge0.95$, giving 499,198 records; this label has no assumed equivalence to the theoretical hard class. We omitted 42,980 altruistic donors. Among 1,127,964 paired donors, 70,722 lacked a matches list and were taken to have no listed edges. We retained 21,257,163 directed edges, with no self-edge or duplicate edge. Before a single donor was chosen per recipient, 202,969 recipients had no listed incoming edge from a paired donor; they remain in the denominator.
+
+We assigned one linked donor uniformly per recipient, including 93,497 recipients with several donors, and permuted each file eight times with fresh donor choices, giving 35,840 paired arrival streams. Every stream starts with an empty pool. The three versions of Unpaired use the same arrivals, edges and random ranks. Each incoming patient chooses a compatible waiting donor uniformly when possible. The incoming donor first looks for compatible priority-group patients, then others. Within each class we compare longest waiting, uniform and most recent. Edge scores are ignored, the only exit is a match, and no arm can use a patient's own donor.
+
+One arrival step is $1/N$ time units for a graph with $N$ entrants. We stop just after arrival $N$, keeping everyone, and use threshold $z=1/4$. For equal follow-up we take the first $N-\lfloor N/2\rfloor$ entrants and follow each through the next $\lfloor N/2\rfloor$ arrivals. That restriction changes both the cohort and the time at risk. The units have no calendar interpretation.
+
+\subsection{What changes when the denominator changes?}
+Table~\ref{tab:replay} averages each statistic separately, weighting files equally and then streams within files equally. $L$ is the mean excess $L_{1/4}$ and $P$ the proportion whose accrued wait exceeds $1/4$. Only $\bar M$ conditions on a match.
+\begin{table}[ht]\centering\small
+\caption{Unpaired replay on 4,480 synthetic graphs, eight streams each.}\label{tab:replay}
+\begin{tabular}{llrrrrrr}\toprule
+Cohort & Priority & $f$ & $\bar M$ & $R$ & $Q$ & $L$ & $P$\\\midrule
+All entrants & Longest &.53727&.13039&.24525&.17536&.10263&.39281\\
+& Uniform &.53754&.10365&.24520&.18948&.11073&.37577\\
+& Most recent &.53746&.07666&.24526&.20394&.11868&.36942\\\midrule
+Priority group & Longest &.40091&.18236&.33560&.26501&.16367&.52468\\
+& Uniform &.40058&.17254&.33565&.26956&.16557&.51819\\\midrule
+Equal follow-up & Longest &.65515&.12040&.25155&.17203&.10017&.47487\\
+& Uniform &.61286&.09596&.25224&.19313&.10634&.47712\\\bottomrule
+\end{tabular}
+\end{table}
+For all entrants, switching from uniform to longest-waiting raises the mean among those matched by $25.8\%$ and reduces mean excess by $7.32\%$, relative to the uniform averages. Mean accrued time barely changes. The proportion crossing the threshold \emph{rises}, from $37.58\%$ to $39.28\%$: a shorter average excess need not mean that fewer people cross the line. Under equal follow-up that last sign reverses ($47.71\%$ to $47.49\%$). That cohort is the earlier-entering half of each stream, which longest-waiting priority favours over the later entrants outside it; its match fraction rises from $0.613$ to $0.655$, so the equal-follow-up rows are not a neutral comparison either.
+
+\textbf{Paired signs.} Table~\ref{tab:signs} reports, for each cohort, the share of paired streams in which longest-waiting priority strictly raises $\bar M$, strictly lowers $L$, and does both. The joint frequency is partly mechanical, since both changes follow from the same reordering, so the two marginal frequencies are the more informative. Match counts are not held fixed in a graph: for all entrants they fall in 9,635 streams, rise in 7,959 and stay equal in 18,246.
+\begin{table}[ht]\centering\small
+\caption{Longest-waiting against uniform priority: percentage of paired streams with each sign. Main design: 35,840 streams; sensitivity designs: one stream per file (4,480).}\label{tab:signs}
+\begin{tabular}{llrrr}\toprule
+Design & Cohort & $\bar M$ up & $L$ down & both\\\midrule
+Main & All entrants & 99.26 & 99.08 & 98.54\\
+& Priority group & 70.93 & 60.95 & 54.12\\
+& Equal follow-up & 95.16 & 87.11 & 83.68\\\midrule
+Priority cut-off cPRA $\ge0.90$ & All / priority group & 99.24 / 83.35 & 98.84 / 74.96 & 98.30 / 67.59\\
+Priority cut-off cPRA $\ge0.99$ & All / priority group & 99.58 / 42.01 & 99.49 / 34.60 & 99.13 / 29.87\\
+Single-donor recipients only & All / priority group & 99.13 / 65.71 & 98.93 / 55.96 & 98.17 / 48.88\\
+Independent-edge control & All / priority group & 82.17 / 82.14 & 73.01 / 72.83 & 71.72 / 71.67\\\bottomrule
+\end{tabular}
+\end{table}
+For all entrants the pattern is robust: across the seven generator families the joint frequency ranges from $96.64\%$ to $99.73\%$, and across the eight permutation indices from $98.08\%$ to $98.91\%$. For the priority group it is not. At the common stop excess rises in 5,629 of the main streams and is unchanged in 8,367, and the frequencies move strongly with the cut-off that defines the group. We report no sampling interval for these frequencies: the files are test instances from seven generators, not a random sample of programmes, and the streams within a file share a graph. In the control, graph edges are replaced by fresh independent tests with the same projected density in each class; there the weak excess order holds in all 4,480 streams, as Theorem~\ref{stop} predicts, and the remaining 1,209 are ties. A result for all entrants is a poor substitute for checking the group a rule aims to help.
+
+Every replay checks the count identity, sums waiting times two ways and verifies \eqref{account} on integer totals. The output files report every sign combination, including contrary cases. These frequencies describe the specified common random draws; changing the coupling can change paired-sign frequencies without changing marginal means. In a post hoc check that is invariant to re-pairing, we averaged each arm over the eight streams in each file before comparing $\bar M$ and $L$: the opposing signs hold for 4,478 of 4,480 files overall, 3,832 in the priority group and 4,235 under equal follow-up. The replay covers Unpaired only; a Chain replay on fixed graphs, and a replay with quarterly batching, are left open. The graphs are synthetic and their use as arrival streams is artificial. The experiment shows that the measurement problem can arise under that construction; it cannot measure how often it arises in registries.
+
+\section{For analysts: checking a waiting-time comparison}\label{analysts}
+\signpost{This section turns the results into checks an analyst can run on any comparison of matching rules, whether from a model, a simulation or programme records.}
+
+\textbf{1. Fix the observation window before comparing rules.} A common audit date describes the queue and what happened by that date. A fixed time after each person's entry gives everyone equal potential follow-up. Report both where possible, and say how offers, matches, completed operations, withdrawals and losses to follow-up are recorded. A missing outcome is not a withdrawal.
+
+\textbf{2. Check the arithmetic for each group.} With $f$, $\bar M$ and $Q$ as in Section~\ref{measure}, the mean time accrued until match, withdrawal or cut-off is $R=f\bar M+Q$. A higher withdrawal rate can reduce $R$, so exit counts belong beside it. Table~\ref{tab:cohort} is an invented example with eight entrants and a common stop.
+\begin{table}[ht]\centering\small
+\caption{Eight invented entrants at a common stop (the example in \texttt{code/cohort}).}\label{tab:cohort}
+\begin{tabular}{lrr}\toprule
+ & Rule A & Rule B\\\midrule
+Number matched &4&6\\
+Mean time among those matched $\bar M$&1.250&3.500\\
+Time accrued by others per entrant $Q$&4.875&2.000\\
+Mean time accrued by all $R$&5.500&4.625\\
+Fraction over five time units&0.500&0.500\\
+Mean excess over five per entrant&2.375&1.250\\\bottomrule
+\end{tabular}
+\end{table}
+Rule B matches two more people and the mean among those matched rises, yet the mean across all entrants falls: $0.75\times3.5+2=4.625$. The script \texttt{code/cohort/audit.py} computes these quantities and checks \eqref{account} for any roster with outcomes under two rules. Such paired outcomes exist only in replays; a patient's observed outcome alone gives no comparison.
+
+\textbf{3. Report both the frequency and the burden of long waits.} For elapsed times $w_i$ and a deadline $z$, average both $\ind\{w_i>z\}$ and $(w_i-z)_+$ over entrants, and report the target group separately (Section~\ref{graphs}).
+
+\textbf{4. Compare a model's deadlines separately.} The mean does not order the survival curves (Theorem~\ref{classification}). For $u=1$ the calculator \texttt{code/bridgecalc/bridge.py} returns the certified first bridge count that wins on mean hard wait and the first that wins at every deadline; for $(\lambda,p)=(0.6,0.25)$ these are two and three.
+
+\textbf{Programme context.} The UK Living Kidney Sharing Scheme illustrates why these checks matter. Its policy POL274/12 (effective 10 April 2026, Section~2.1.1) describes quarterly matching runs that select cycles and chains of two or three transplants by a lexicographic order of objectives: first the number of effective two-way exchanges, then the total number of transplants, then fewer three-way exchanges, then more embedded two-way exchanges, and finally the total match score. The score adds 50 points for each previous quarterly run in which the recipient took part, 0 to 50 points for sensitisation by calculated reaction frequency, and points for HLA mismatch level and donor age difference. Waiting therefore enters as a score at the last stage of a batched optimisation, not as the continuous longest-waiting rule analysed here. None of our results describes that scheme, and nothing here estimates transplants gained, survival or lives saved.
+
+\section{Related work}\label{related}
+\signpost{This section places the results among work on dynamic kidney exchange, matching queues and the $q$-series tools used in the proofs.}
+
+\textbf{Dynamic kidney exchange.} Roth, S\"onmez and \"Unver (2004) introduced the market-design view of kidney exchange, and \"Unver (2010) studied dynamic exchange with arriving pairs. Anderson, Ashlagi, Gamarnik and Kanoria (2017) analysed waiting times in dynamic exchange with chains and cycles on random graphs. ABJM analysed matching and thickness with heterogeneous compatibility, including the Chain mechanism studied here, and ACHHST introduced Unpaired exchange and the conjecture proved in Theorem~\ref{conj}. Blum and Mansour (2020) analyse a homogeneous graph, including how additional altruistic donors affect attainable orders; our threshold concerns a specified local rule with two types and compares it with a mechanism with no initial donor. Ashlagi, Jaillet and Manshadi (2013) compare chains and cycles in sparse heterogeneous pools; Akbarpour, Li and Oveis Gharan (2020) show the value of waiting to thicken a market; Kerimov, Ashlagi and Gurvich (2024) characterise when dynamic matching can achieve constant regret; and Ashlagi, Nikzad and Strack (2023) study a different bilateral market limit with departures. None of these treats the deadline comparison or the selection effects here.
+
+\textbf{First-come-first-served matching.} A related queueing literature studies matching of two random streams with compatibility graphs under first-come-first-served rules (Caldentey, Kaplan and Weiss 2009; Adan and Weiss 2012; Adan, Bu\v{s}i\'c, Mairesse and Weiss 2018) and stability of general stochastic matching models (Mairesse and Moyal 2016). The first three obtain product-form stationary laws for a given compatibility structure under first-come-first-served service, and the fourth characterises stability. Our models instead draw compatibilities afresh at random, and we compare service orders rather than fix one.
+
+\textbf{Extremal service disciplines.} Classical results show that first-in-first-out minimises, and last-in-first-out maximises, the waiting time in convex order in single-server queues (Vasicek 1977; Shanthikumar and Sumita 1987; Li 1996). They assume that the server can access the first or last customer. In Theorem~\ref{convex} a donor sees a random subset of the waiting patients and the batch length is endogenous.
+
+\textbf{$q$-series.} The single-run law is known in integrable probability. In Borodin and Corwin (2015), write $K_\alpha(h,j)$ for their truncated geometric displacement mass at deformation parameter $q$; then $R_q=K_q$. Indeed, with $(z;q)_m=\prod_{i=0}^{m-1}(1-zq^i)$,
+\[
+ K_\alpha(h,j)=\alpha^j(\alpha;q)_{h-j}
+ \frac{(q;q)_h}{(q;q)_{h-j}(q;q)_j},\qquad 0\le j\le h.
+\]
+Their normalisation identity and the cancellation in \eqref{eig} give $K_\alpha f_k=\alpha^k f_k$. On each finite lower set the $f_k$ form a triangular basis with nonzero diagonal, hence $K_\alpha K_\beta=K_{\alpha\beta}$, and a trigger taking the easy count from $i$ to $j$ has hard residual kernel $K_{q^{1+i-j}}$. The one-queue law is the classical Euler distribution and the observables are scaled descending $q$-factorials (Charalambides 2024). What is new here is how the coupled chain samples these objects at ordinary arrivals and what that implies for waits. Our literature search was targeted and cannot establish priority over all circulating work.
+
+\section{Conclusion and open problems}\label{conclusion}
+\signpost{This section summarises the answers and lists the questions left open.}
+
+The Chain--Unpaired ratio of mean waits conjectured by ACHHST holds for every fixed easy compatibility and every fixed number of bridge positions, and the ABJM heuristic constant for hard patients is correct in the limit. But mean waits are the wrong instrument for a deadline question. With certain easy matches, two numbers classify every deadline, the curves cross at most once, and one bridge position beyond the mean threshold always settles the comparison; for small $p$ that extra position is necessary for a fraction $\lambda(2+\lambda)/[2(1+\lambda)^2]$ of compatibility levels, though the size of the effect is of order $p$. Within a mechanism, serving the longest-waiting compatible patient is best for every convex cost of waiting, yet it makes the mean among those matched look worse and can raise the share who pass a deadline.
+
+Open problems:
+\begin{enumerate}
+\item \textbf{Single crossing when easy matches can fail.} Prove or refute that the Chain--Unpaired survival difference changes sign at most once for $u<1$. Proposition~\ref{persist} settles easy compatibility close to one, and the numerical search of Appendix~\ref{search} found no counterexample elsewhere. On the Unpaired side, the representation in the proof of Theorem~\ref{classification} survives with modified weights; on the Chain side, the coefficients lose their product form.
+\item \textbf{Different priority rules across mechanisms.} The comparison of Section~\ref{ultimate} assumes the same within-type rule in both mechanisms. For mixed rules only the limiting crossing of Section~\ref{indiv} is known.
+\item \textbf{Fixed graphs and batching.} Extend the replay of Section~\ref{graphs} to Chain and to quarterly batched optimisation with a lexicographic objective, as in POL274/12.
+\item \textbf{Realistic departures.} Theorem~\ref{exits} assumes constant, independent withdrawal rates. Time-dependent hazards and dependence between patient and donor exits remain open.
+\end{enumerate}
+
+\appendix
+\section{How the finite numerical claims are certified}\label{certs}
+\textbf{Chain.} The script \texttt{code/finite/certify.py} works with integer bounds at scale $2^{192}$. For the easy starting law it uses the decreasing adjacent ratios and a geometric bound on omitted weights. For a vector $l_k$ retained through easy count $J$ and extended by zero, it computes the one-norm residual
+\[
+ R_k^*=\|a(1-q^k)l_{k-1}+l_k T_k-l_k\|_1 ,
+\]
+including $b\,l_k(J)$ at $J+1$; no other omitted entry is nonzero. If $e_{k-1}$ bounds the previous one-norm error, the inverse geometric series in \eqref{res} bounds the next by
+\[
+ e_k=\frac{R_k^*+a(1-q^k)e_{k-1}}{(1-b)(1-q^k)}.
+\]
+Solving uses a backward sweep for the trigger influx, whose term at $j$ is $gq^k r^j W_j$ with $W_j=l_k(j)+q^k(1-r^{j+1})W_{j+1}$, and a second sweep to recover the vector; only the residual matters for certification. For orders above $K$ use $A_k\le\eta^k$ in \eqref{sand} and \eqref{second}: the mean weight is at most $(1-q^{K+1})^{-1}$ and the second weight at most $(1+2(k-1)/p)/(1-q^{K+1})$, and both tails sum geometrically. Variances subtract interval squares from second moments.
+
+\textbf{Bridge comparison.} In \texttt{code/bridges/threshold.py} form the unnormalised proxy weights by \eqref{proxy}. After weight $w_j$ with $\rho_j<1$, put $B=w_j\rho_j/(1-\rho_j)$; the remaining mass and first moment are bounded by $B$ and $B[j+1/(1-\rho_j)]$. For the easy error use $J=7$, $M=14$ at $1/p=50$ and $J=20$, $M=0.24/p$ otherwise, iterating \eqref{recp} downwards from $P_M\le1$. Then
+\[
+ D_*\le r^M+\sum_{i<M}r^i P_i,\qquad
+ \E E\le \Big(KD_*\sum_{j\ge1}j^2 C_j\Big)^{1/2},
+ \qquad K=1+\lambda/q .
+\]
+The tail of $C_j$ above 100 uses the next ratio, multiplied by four for $j^2C_j$. Use \eqref{unineq} for both totals and hard counts. For $d<D$ use the Chain lower bound $\m_q(a)$ at $D-1$; for $d\ge D$ use $\m_q(\eta)+\m_r(\theta)$ at $D$. These bounds are monotone in $d$ directly from $a$ and $b$. The script evaluates series with geometric remainder bounds and integer endpoints at scale $2^{256}$; floating point only suggests candidate integers.
+
+\textbf{Further checks.} The computations include small exact graph enumerations, dense rational residual checks, and the special cases $p=u$ (where the total count is a one-type queue with mean $\m_q(a+b)$) and $u=1$.
+
+\subsection{Certifying a unique crossing at finite compatibility}\label{finiteold}
+Take longest-waiting priority in both mechanisms and $u=1$, with $D_X(j)$ and $S_X$ as in Section~\ref{ultimate}.
+
+\textbf{Stationary initial law.} Weight $(0,0)$ by one and $(h,0)$ by $\nu_h$. For Chain $\nu_j/\nu_{j-1}=a/(1-q^j)$. In Unpaired the only other reachable state is $(0,1)$, of weight $1-\lambda$: it arises when an easy patient arrives to the empty pool and loses its easy patient at the next arrival. The flow into positive hard counts gives
+\[
+ \nu_1=\frac{\lambda[1+(1-\lambda)q]}{p(1-\lambda q)},\qquad
+ \frac{\nu_j}{\nu_{j-1}}=\frac{\lambda q^{2j-2}}{(1-q^j)(1-\lambda q^j)},\quad j\ge2 .
+\]
+For either law truncate at $K=64$. With $\rho=\nu_{K+1}/\nu_K<1$ later ratios are smaller, so the omitted mass and first moment are bounded by $R=\nu_K\rho/(1-\rho)$ and $R(K+1/(1-\rho))$. The partial mass plus $R$ is the upper normaliser and the partial mass the lower. For the Unpaired tail constant $q+p\sum_h \nu_h q^h/\sum_{\rm states} \nu$, bound the omitted numerator by $R$.
+
+\textbf{Following the tagged arrival.} In Chain the tag waits with probability $q^d$, beneath $h$ older patients and ahead of $k=0$ younger ones. A birth (probability $a$) adds one younger patient. Otherwise a search has four outcomes with probabilities
+\[
+ 1-q^h,\qquad pq^h,\qquad q^{h+1}(1-q^k),\qquad q^{h+k+1},
+\]
+which respectively remove an older patient and search again, match the tag, remove a younger patient and search again, or stop the chain. In Unpaired the tag misses all $h$ donors in state $(h,0)$ with probability $q^h$, and its own donor independently removes one older patient with probability $1-q^h$; in $(0,1)$ the tag misses with probability $q$ and the easy patient leaves. Thereafter only the older count $h$ matters: the next donor removes an older patient, serves the tag or leaves the rank unchanged with probabilities $1-q^h$, $pq^h$, $q^{h+1}$.
+
+\textbf{Arithmetic and signs.} The program rounds nonnegative transition probabilities and products down to multiples of $2^{-144}$, discards births beyond $h+k=K$ and accumulates matched mass separately. The retained waiting mass and one minus the retained matched mass therefore enclose $D_X(j)$. For $z=t/p$ use Poisson weights $z^j/j!$ through $J=140$; if $z<J+1$ the omitted sum is at most $b_J z/(J+1-z)$ with $b_J=z^J/J!$.
+
+In the two examples $(\lambda,p,d)=(0.47,0.1,4)$ and $(0.6,0.25,2)$ take $(m,r_*)=(13,28)$ and $(5,7)$. The bounds give $D_{\rm C}(j)-D_{\rm U}(j)<0$ for $0\le j<m$ and $>0$ for $m\le j\le r_*$. At $r_*$, $q^{-r_*}D_{\rm C}(r_*)$ exceeds the limiting Unpaired constant by more than $0.00228$ and $0.00112$ respectively. Since $q^{-j}D_{\rm C}(j)=q^d\E q^{-Y_j}$ is nondecreasing (the younger sets are nested at a common observation epoch) and $q^{-j}D_{\rm U}(j)$ is bounded by its limit \eqref{unpD}, the difference stays positive for all larger $j$. Consequently
+\[
+ \frac{e^z}{z^m}\big[S_{\rm C}(pz)-S_{\rm U}(pz)\big]
+ =\sum_{j\ge0}\frac{D_{\rm C}(j)-D_{\rm U}(j)}{j!}\,z^{j-m}
+\]
+increases strictly for $z>0$, and bisection with certified signs gives the unique scaled crossings in $[1.3720761763,1.3720761766]$ and $[1.3901982163,1.3901982166]$. The examples were chosen to illustrate the reversal.
+
+\textbf{Excess crossings.} Let $J_t$ be Poisson with mean $t/p$. Integrating the Poisson series termwise gives
+\[
+ \int_t^\infty S_X(v)\,dv
+ =\E\Big[\frac{p\E H_X}{\lambda}-p\sum_{j<J_t}D_X(j)\Big],
+\]
+since $\int_t^\infty e^{-v/p}(v/p)^j\,dv/j!=p\Pp(J_t\le j)$ and the full sum at zero is the scaled mean. Each prefix is enclosed by the propagated masses; the omitted Poisson tail is bounded using $D_X(j)\le q^j B_X$ at $u=1$. Bisection, using uniqueness, gives excess crossings in $[0.5240996889,0.5240996909]$ and $[0.4630299992,0.4630300012]$ (\texttt{code/deadline-ag/certify.py} and \texttt{excess.py}).
+
+\textbf{Bridge calculator.} For $u=1$, normalise the weights above with geometric enclosures. From the resulting interval for $e=\Pp(H=0,E=1)$ compute $w=(1-pe)/(1+\lambda)$, $B_{\rm U}=1-p(\lambda w+e)$ and $\tau$. Find the first integer $d$ with $q^d<w$; at all smaller integers the Unpaired mean hard wait is strictly lower, and at $d+1$ Chain wins at every deadline (Proposition~\ref{onebridge}), so only $d$ needs a mean comparison. Its Chain mean hard count is $\m_q(a)$, summed through $k=200$ with remainder at most $a^{201}/[p(1-a)]$. The calculator uses integer interval arithmetic and withholds a result if strict signs or truncation cannot be certified.
+
+\section{Numerical search for a second crossing when $u<1$}\label{search}
+The script \texttt{code/ext/search.py} computes, for given $(\lambda,p,u,d)$ with longest-waiting priority, the tagged-arrival survival sequences $D_{\rm C}(j)$ and $D_{\rm U}(j)$ from the exact recursions \eqref{chainD} and \eqref{unpD}. For Chain it propagates the joint law of the younger hard count and the easy count, starting from the stationary easy law of Theorem~\ref{rep} and the tag's entry probability $q^d$. For Unpaired it solves the two-dimensional stationary chain on a truncated state space with a sparse solver, then follows the older hard count. It follows $\lceil 40/p\rceil$ arrivals and counts sign changes of $D_{\rm C}-D_{\rm U}$ over arrivals, and of $S_{\rm C}-S_{\rm U}$ on 600 equally spaced deadlines up to scaled time 30, ignoring differences smaller than $10^{-12}$ times the largest. Each record stores the mass lost by truncating the Chain state space (at most $3.7\times10^{-19}$ across the grid) and the stationary Unpaired mass on the truncation boundary (at most $1.3\times10^{-15}$). The script was validated against the certified values at $(0.6,0.25,1,2)$ (mean hard counts $1.704228$ and $1.750846$, crossing $1.39019822$) and against an independently certified Chain mean at $(\lambda,p,u,d)=(0.6,0.2,0.3,1)$.
+
+The main grid covered $\lambda\in\{0.2,0.4,0.5,0.6,0.8\}$, $p\in\{0.1,0.2,0.3,0.5\}$, $u=p+v(1-p)$ with $v\in\{0,0.1,0.3,0.6,0.9,0.97,0.995\}$ (so $p\le u\le0.9975$), and bridge counts from $1$ to $\lfloor\min\{25,\,3\log(1+\lambda)/p+4\}\rfloor-1$, omitting the excluded case $u=p$, $d=1$ of Theorem~\ref{ult}: 1,191 settings in all. Of these, 208 had Chain worse at every deadline, 886 Chain better at every deadline, and 97 one crossing from Chain better to Chain worse. None had two or more sign changes. The script \texttt{code/ext/entrytie.py} then targeted the boundary between the first and third patterns, where a second crossing would be most likely to appear: for $\lambda\in\{0.2,0.4,0.6,0.8,0.9\}$, $u=p+v(1-p)$ with $v\in\{0,0.05,0.2,0.5,0.8\}$ and $d=1,\dots,6$, it bisected for the $p$ at which $q^d$ equals the Unpaired entry risk and evaluated $p(1\pm0.001)$. In all 145 such settings the pattern was ``Chain worse throughout'' below the tie and a single crossing above it. These are double-precision calculations on a finite grid, not a proof.
+
+The frequency check after Corollary~\ref{density} is in \texttt{code/ext/density.py}, and the magnitude calculation of Remark~\ref{magnitude} in \texttt{code/ext/magnitude.py}.
+
+\section{Reproduction, data and licences}\label{repro}
+\textbf{Running the checks.} From the \texttt{code} folder, \texttt{python3 -B run\_all.py} recomputes the certified enclosures, the bridge thresholds and calculator, the deadline certificates, the cohort example and the summary tables of the simulations and the graph replay, and compares every output with the recorded values (integers exactly, floating-point values to a relative tolerance of $10^{-9}$, since the last digit can differ between platforms' mathematical libraries). The option \texttt{-{}-full} also regenerates the simulated histories, which needs a C++ compiler with OpenMP and several hours, and the graph replay when the projected graphs have been rebuilt (see Data below); recorded outputs from a full regeneration are included, the graph-replay records in two ordered parts. \texttt{code/README.md} lists requirements and the expected output.
+
+\textbf{What the numbers mean.} An interval for a stationary expectation bounds numerical error within the model. A simulation standard error measures replication variability under a specified generator. Neither bounds the error of applying the model to an actual programme.
+
+\textbf{Data.} The graph replay uses projections of the synthetic instances of Delorme et al.\ (2021), University of Glasgow, \url{https://doi.org/10.5525/gla.researchdata.1213}, licensed under CC BY 4.0. The projections keep recipient identifiers, cPRA, donor links and directed compatibility edges, and drop other fields; \texttt{code/graphcheck/README.md} documents the projection and the source checksums. The projected graphs are not redistributed with this release. To rebuild them, download the archive, run \texttt{code/graphcheck/extract.py} on it (the script checks the archive's SHA-256), compare the result with the digest in \texttt{code/graphcheck/graphs.sha256}, then run \texttt{code/graphcheck/stream.cpp}; the regenerated records should equal the shipped ones byte for byte. The data are synthetic and contain no personal information.
+
+\textbf{Licences and status.} Text and figures: CC0-1.0. Original code: MIT. Adapted graph data: CC BY 4.0, with attribution as above. This is AI-assisted research, internally checked, not peer reviewed and not formalised. The mathematical development, text and code used artificial intelligence; independent human review of the proofs has not taken place.
+
+\section*{References}
+\small\raggedright\setlength{\parskip}{3pt}
+Adan, I., Bu\v{s}i\'c, A., Mairesse, J., \& Weiss, G. (2018). Reversibility and further properties of FCFS infinite bipartite matching. \emph{Mathematics of Operations Research, 43}(2), 598--621. \url{https://doi.org/10.1287/moor.2017.0874}
+
+Adan, I., \& Weiss, G. (2012). Exact FCFS matching rates for two infinite multitype sequences. \emph{Operations Research, 60}(2), 475--489. \url{https://doi.org/10.1287/opre.1110.1027}
+
+Akbarpour, M., Combe, J., He, Y., Hiller, V., Shimer, R., \& Tercieux, O. (2025). Unpaired kidney exchange: Overcoming double coincidence of wants without money. \emph{The Review of Economic Studies, 92}(4), 2108--2164. \url{https://doi.org/10.1093/restud/rdae081}
+
+Akbarpour, M., Li, S., \& Oveis Gharan, S. (2020). Thickness and information in dynamic matching markets. \emph{Journal of Political Economy, 128}(3), 783--815. \url{https://doi.org/10.1086/704761}
+
+Anderson, R., Ashlagi, I., Gamarnik, D., \& Kanoria, Y. (2017). Efficient dynamic barter exchange. \emph{Operations Research, 65}(6), 1446--1459. \url{https://doi.org/10.1287/opre.2017.1644}
+
+Ashlagi, I., Burq, M., Jaillet, P., \& Manshadi, V. (2019). On matching and thickness in heterogeneous dynamic markets. \emph{Operations Research, 67}(4), 927--949. \url{https://doi.org/10.1287/opre.2018.1826}
+
+Ashlagi, I., Jaillet, P., \& Manshadi, V. H. (2013). \emph{Kidney exchange in dynamic sparse heterogenous pools} [Preprint]. arXiv. \url{https://arxiv.org/abs/1301.3509}
+
+Ashlagi, I., Nikzad, A., \& Strack, P. (2023). Matching in dynamic imbalanced markets. \emph{The Review of Economic Studies, 90}(3), 1084--1124. \url{https://doi.org/10.1093/restud/rdac044}
+
+Blum, A., \& Mansour, Y. (2020). \emph{Kidney exchange and endless paths: On the optimal use of an altruistic donor} [Preprint]. arXiv. \url{https://arxiv.org/abs/2010.01645}
+
+Borodin, A., \& Corwin, I. (2015). Discrete time $q$-TASEPs. \emph{International Mathematics Research Notices, 2015}(2), 499--537. \url{https://doi.org/10.1093/imrn/rnt206}
+
+Caldentey, R., Kaplan, E. H., \& Weiss, G. (2009). FCFS infinite bipartite matching of servers and customers. \emph{Advances in Applied Probability, 41}(3), 695--730. \url{https://doi.org/10.1239/aap/1253281061}
+
+Charalambides, C. A. (2024). A class of power series $q$-distributions. \emph{Mathematics, 12}(5), 712. \url{https://doi.org/10.3390/math12050712}
+
+Delorme, M., Garcia, S., Gondzio, J., Kalcsics, J., Manlove, D., Pettersson, W., \& Trimble, J. (2021). \emph{Improved instance generation for kidney exchange programmes} [Data collection]. University of Glasgow. \url{https://doi.org/10.5525/gla.researchdata.1213}
+
+Delorme, M., Garc\'ia, S., Gondzio, J., Kalcsics, J., Manlove, D., Pettersson, W., \& Trimble, J. (2022). Improved instance generation for kidney exchange programmes. \emph{Computers \& Operations Research, 141}, 105707. \url{https://eprints.gla.ac.uk/263124/2/263124.pdf}
+
+Druzsin, K., Bir\'o, P., Klimentova, X., \& Fleiner, R. (2024). Performance evaluation of national and international kidney exchange programmes with the ENCKEP simulator. \emph{Central European Journal of Operations Research, 32}(4), 923--943. \url{https://doi.org/10.1007/s10100-024-00914-3}
+
+Kerimov, S., Ashlagi, I., \& Gurvich, I. (2024). Dynamic matching: Characterizing and achieving constant regret. \emph{Management Science, 70}(5), 2799--2822. \url{https://doi.org/10.1287/mnsc.2021.01215}
+
+Li, J. (1996). From FIFO to LIFO: A functional ordering of service delay via arrival discipline. \emph{Journal of Applied Probability, 33}(2), 507--512. \url{https://doi.org/10.2307/3215074}
+
+Mairesse, J., \& Moyal, P. (2016). Stability of the stochastic matching model. \emph{Journal of Applied Probability, 53}(4), 1064--1077. \url{https://doi.org/10.1017/jpr.2016.65}
+
+NHS Blood and Transplant. (2026). \emph{Living donor kidney transplantation} (POL274/12, effective 10 April 2026, \S2.1.1). Retrieved 10 December 2026 from \url{https://nhsbtdbe.blob.core.windows.net/umbraco-assets-corp/38589/pol274.pdf}
+
+Roth, A. E., S\"onmez, T., \& \"Unver, M. U. (2004). Kidney exchange. \emph{The Quarterly Journal of Economics, 119}(2), 457--488. \url{https://doi.org/10.1162/0033553041382157}
+
+Shanthikumar, J. G., \& Sumita, U. (1987). Convex ordering of sojourn times in single-server queues: Extremal properties of FIFO and LIFO service disciplines. \emph{Journal of Applied Probability, 24}(3), 737--748. \url{https://doi.org/10.2307/3214103}
+
+\"Unver, M. U. (2010). Dynamic kidney exchange. \emph{The Review of Economic Studies, 77}(1), 372--414. \url{https://doi.org/10.1111/j.1467-937X.2009.00575.x}
+
+Vasicek, O. A. (1977). An inequality for the variance of waiting time under a general queuing discipline. \emph{Operations Research, 25}(5), 879--884. \url{https://doi.org/10.1287/opre.25.5.879}
+\end{document}

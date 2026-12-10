@@ -1,0 +1,136 @@
+{
+ "title": "Waiting for a compatible kidney: when mean waits and deadline risks disagree",
+ "upload_type": "publication",
+ "publication_type": "preprint",
+ "description": "<p><strong>Unrefereed research candidate.</strong> A published conjecture on chains and unpaired exchange is proved, and the mechanism with the shorter mean wait can still leave more hard-to-match patients waiting at a deadline.</p><p><strong>Context.</strong> A kidney exchange lets a patient with a willing but incompatible donor receive a kidney from another donor. Two published mechanisms are compared in a standard model with random compatibilities: a chain started by bridge donors (Chain), and unpaired exchange, in which a donor may give before or after the paired patient receives (Unpaired). Hard-to-match patients are compatible with a small fraction p of donors, easy-to-match patients with a fraction u; lambda is the hard-to-match share of arrivals and d the number of bridge positions. Akbarpour, Combe, He, Hiller, Shimer and Tercieux (Review of Economic Studies, 2025) proved, for u = 1, that the ratio of mean waits (Chain over Unpaired) tends to -log(1-lambda)/log(1+lambda) as p tends to 0, and conjectured the same for u &lt; 1.</p><p><strong>Results.</strong> (1) The conjecture of Akbarpour et al. (2025) holds: for every fixed easy compatibility u and every fixed number d of bridge positions, the mean-wait ratio tends to -log(1-lambda)/log(1+lambda) as p tends to 0, for any tie rule (Theorem 4.4). Theorem 4.1 proves the limiting hard-patient wait suggested heuristically by Ashlagi, Burq, Jaillet and Manshadi (Operations Research, 2019). (2) With certain easy matches (u = 1) and longest-waiting priority in both mechanisms, two numbers classify every deadline: the hard-patient survival curves cross at most once (Theorem 7.2), and once Chain wins on mean hard wait one more bridge position wins at every deadline (Proposition 7.3). For small p that extra position is needed for an asymptotic fraction lambda(2+lambda)/(2(1+lambda)^2) of compatibility levels (Corollary 7.4). (3) Example (Proposition 7.5): with lambda = 0.6, p = 1/4 and d = 2, Chain has the shorter mean hard wait (1.704228 against 1.750846) but about 391 more hard patients per 100,000 still waiting at a later deadline (certified; crossings at scaled times 0.46303 and 1.39020). At p = 0.01 the effect is about 10 per 100,000 (Remark 7.6). (4) With imperfect easy matches (u &lt; 1), hard waiting risk rises under Chain and falls under Unpaired (Theorem 7.7), and an existing single crossing persists for u close enough to 1 (Proposition 7.8). A numerical search of 1,336 settings (1,191 grid settings and 145 entry-tie settings) found no second crossing; the general case is open. (5) Serving the longest-waiting compatible patient minimises time spent beyond every deadline but maximises the mean wait among those matched (Theorems 8.1 and 8.2). In a replay on 4,480 published synthetic compatibility graphs, both effects occurred together in 98.5% of 35,840 paired arrival streams for all entrants and in 54.1% of the same 35,840 streams for a highly sensitised group (cPRA &gt;= 0.95).</p><p><strong>Related work.</strong> The model, the mechanisms and the conjecture are those of Akbarpour, Combe, He, Hiller, Shimer and Tercieux (2025); the Chain mechanism and the heuristic hard-patient wait are those of Ashlagi, Burq, Jaillet and Manshadi (2019). The exact representation uses a classical q-series law (Borodin and Corwin 2015; Charalambides 2024). The convex-order argument extends classical results on first-in-first-out service (Vasicek 1977; Shanthikumar and Sumita 1987; Li 1996). The graph replay uses the University of Glasgow synthetic kidney-exchange instances of Delorme, Garcia, Gondzio, Kalcsics, Manlove, Pettersson and Trimble (2021), CC BY 4.0. No priority claim is made.</p><p><strong>Scope and assurance.</strong> All results concern stylised models (independent compatibilities, Poisson arrivals, instantaneous matching, permanent bridge positions) and synthetic graphs with artificial arrival orders; none estimates an effect on real patients, and nothing describes an actual programme or estimates transplants, survival or lives. The deadline classification and the one-bridge result require certain easy matches (u = 1) and the same longest-waiting priority in both mechanisms; single crossing for general u &lt; 1 is open (numerical search only). Unrefereed candidate. Assurance: Internal AI-assisted checking only: a five-role AI-assisted review of the source draft with a verification re-review, two rounds of AI proof audit by a second system, recomputation by the lead, and a clean replay of every default check plus the extension and cross-checks at release. These are AI-assisted checks, not peer review, and the proofs are not formalised.</p><p><strong>Author and licences.</strong> Anonymous. Text, figures, recorded outputs and documentation: CC0-1.0. Code: MIT. Files derived from the Glasgow synthetic instances (code/graphcheck/instances.csv, runs-1.csv, runs-2.csv, inventory.csv, means.csv, signs.csv): CC BY 4.0, adapted from Delorme et al. (2021), https://doi.org/10.5525/gla.researchdata.1213; the projected graphs are not redistributed and are rebuilt from the public archive (code/graphcheck/extract.py; digest in code/graphcheck/graphs.sha256). Fonts embedded in the PDFs keep their own licences (licences/).</p>",
+ "creators": [
+  {
+   "name": "Anonymous"
+  }
+ ],
+ "access_right": "open",
+ "license": "cc-zero",
+ "version": "0.1.0-candidate",
+ "publication_date": "2026-12-10",
+ "doi": "10.5281/zenodo.25068400",
+ "keywords": [
+  "kidney exchange",
+  "dynamic matching",
+  "chains",
+  "unpaired exchange",
+  "waiting time",
+  "survival curves",
+  "convex order",
+  "q-series",
+  "certified interval arithmetic",
+  "stochastic models"
+ ],
+ "notes": "Text, figures, recorded outputs and documentation CC0-1.0; code MIT; files derived from the University of Glasgow synthetic kidney-exchange instances (Delorme et al. 2021) CC BY 4.0 with attribution as in LICENSE.md; the projected graphs are not redistributed; embedded fonts under their own licences (licences/).",
+ "related_identifiers": [
+  {
+   "identifier": "https://github.com/ipitchford/waiting-for-a-compatible-kidney/tree/v0.1.0-candidate",
+   "relation": "isSupplementTo",
+   "scheme": "url"
+  },
+  {
+   "identifier": "https://evidencepress.org/releases/waiting-for-a-compatible-kidney/",
+   "relation": "isDocumentedBy",
+   "scheme": "url"
+  },
+  {
+   "identifier": "10.5525/gla.researchdata.1213",
+   "relation": "isDerivedFrom",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1287/moor.2017.0874",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1287/opre.1110.1027",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1093/restud/rdae081",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1086/704761",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1287/opre.2017.1644",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1287/opre.2018.1826",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1093/restud/rdac044",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1093/imrn/rnt206",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1239/aap/1253281061",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.3390/math12050712",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1007/s10100-024-00914-3",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1287/mnsc.2021.01215",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.2307/3215074",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1017/jpr.2016.65",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1162/0033553041382157",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.2307/3214103",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1111/j.1467-937X.2009.00575.x",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1287/opre.25.5.879",
+   "relation": "references",
+   "scheme": "doi"
+  }
+ ]
+}

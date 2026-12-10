@@ -1,0 +1,7 @@
+Environment
+Default checks: Python 3.10 or later, standard library only (`python3 -B run_all.py` in code/).
+--ext: NumPy and SciPy. --cross-checks: mpmath and a C++17 compiler. --figures: NumPy and Matplotlib.
+--full: a C++17 compiler with OpenMP (and zlib for the graph replay, plus the public Glasgow archive processed by code/graphcheck/extract.py).
+Release replay: CPython 3.12.11, numpy 2.5.5, scipy 1.18.1, mpmath 1.4.1, Apple clang 21, macOS arm64, one thread.
+CI: ubuntu-latest, CPython 3.12, default checks only.
+Floating-point cells are compared to a relative tolerance of 1e-9; text and integer cells exactly. Not a locked container.

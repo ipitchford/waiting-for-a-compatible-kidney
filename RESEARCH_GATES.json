@@ -1,0 +1,181 @@
+{
+ "schemaVersion": "1.0",
+ "provenance": "Compiled 10 December 2026 for 0.1.0-candidate from the bibliographic checks made during revision, a retrospective dated Crossref, arXiv and Semantic Scholar check on 10 December 2026, the bibliography in manuscript.tex, REVIEW.md and the paper. It records scrutiny performed, not historical priority.",
+ "contributionMap": [
+  {
+   "claim": "Proof of the Akbarpour et al. (2025) conjecture: Chain-Unpaired mean-wait ratio limit for every fixed easy compatibility u and bridge count d",
+   "unit": "proof",
+   "paperLocation": "Theorem 4.4",
+   "searches": [
+    {
+     "date": "2026-12-10",
+     "corpus": "Crossref bibliographic records",
+     "query": "unpaired kidney exchange waiting time; kidney exchange chains unpaired donors waiting time conjecture; dynamic kidney exchange hard-to-match waiting time chain; title look-ups for the FCFS matching, dynamic barter and kidney-exchange works cited in Section 12"
+    },
+    {
+     "date": "2026-12-10",
+     "corpus": "arXiv API (all fields)",
+     "query": "\"unpaired kidney\"; kidney AND chain AND waiting"
+    },
+    {
+     "date": "2026-12-10",
+     "corpus": "Semantic Scholar citing-paper titles",
+     "query": "all 22 papers indexed as citing Akbarpour, Combe, He, Hiller, Shimer and Tercieux (Unpaired kidney exchange)"
+    }
+   ],
+   "closestPriorWork": "Akbarpour, Combe, He, Hiller, Shimer and Tercieux 2025 (Theorem 2.10 at u = 1 and the conjecture for u < 1)",
+   "verdict": "partially-known-cited",
+   "verdictNote": "the u = 1 case and the statement are theirs and credited; no proof for u < 1 was found among the citing works checked; no priority claim"
+  },
+  {
+   "claim": "Limiting hard-patient wait under Chain for u < 1 and the three limiting comparative statics",
+   "unit": "proof",
+   "paperLocation": "Theorem 4.1",
+   "searches": [
+    {
+     "date": "2026-12-10",
+     "corpus": "Crossref bibliographic records",
+     "query": "unpaired kidney exchange waiting time; kidney exchange chains unpaired donors waiting time conjecture; dynamic kidney exchange hard-to-match waiting time chain; title look-ups for the FCFS matching, dynamic barter and kidney-exchange works cited in Section 12"
+    },
+    {
+     "date": "2026-12-10",
+     "corpus": "arXiv API (all fields)",
+     "query": "\"unpaired kidney\"; kidney AND chain AND waiting"
+    },
+    {
+     "date": "2026-12-10",
+     "corpus": "Semantic Scholar citing-paper titles",
+     "query": "all 22 papers indexed as citing Akbarpour, Combe, He, Hiller, Shimer and Tercieux (Unpaired kidney exchange)"
+    }
+   ],
+   "closestPriorWork": "Ashlagi, Burq, Jaillet and Manshadi 2019 (Proposition 1 at u = 1; heuristic for u < 1; open problem in Section 4.3)",
+   "verdict": "partially-known-cited",
+   "verdictNote": "the heuristic constant is theirs and credited; the proof is the contribution; no priority claim"
+  },
+  {
+   "claim": "Deadline classification at u = 1 (two numbers, at most one crossing), one-bridge result and its asymptotic frequency, opposite effects of imperfect easy matches and persistence near u = 1",
+   "unit": "statement",
+   "paperLocation": "Theorems 7.1, 7.2, 7.7; Propositions 7.3, 7.5, 7.8; Corollary 7.4",
+   "searches": [
+    {
+     "date": "2026-12-10",
+     "corpus": "Crossref bibliographic records",
+     "query": "unpaired kidney exchange waiting time; kidney exchange chains unpaired donors waiting time conjecture; dynamic kidney exchange hard-to-match waiting time chain; title look-ups for the FCFS matching, dynamic barter and kidney-exchange works cited in Section 12"
+    },
+    {
+     "date": "2026-12-10",
+     "corpus": "arXiv API (all fields)",
+     "query": "\"unpaired kidney\"; kidney AND chain AND waiting"
+    },
+    {
+     "date": "2026-12-10",
+     "corpus": "Semantic Scholar citing-paper titles",
+     "query": "all 22 papers indexed as citing Akbarpour, Combe, He, Hiller, Shimer and Tercieux (Unpaired kidney exchange)"
+    }
+   ],
+   "closestPriorWork": "none found treating deadline comparisons between these mechanisms; first-in-first-out convex-order results (Vasicek 1977; Shanthikumar and Sumita 1987)",
+   "verdict": "new-in-bounded-search",
+   "verdictNote": "search of limited scope, not proof of novelty; single crossing for general u < 1 is numerical evidence only"
+  },
+  {
+   "claim": "Selection results: longest-waiting priority minimises time beyond every deadline and maximises mean wait among the matched; replay on synthetic graphs",
+   "unit": "method",
+   "paperLocation": "Theorems 8.1, 8.2; Section 10",
+   "searches": [
+    {
+     "date": "2026-12-10",
+     "corpus": "Crossref bibliographic records",
+     "query": "unpaired kidney exchange waiting time; kidney exchange chains unpaired donors waiting time conjecture; dynamic kidney exchange hard-to-match waiting time chain; title look-ups for the FCFS matching, dynamic barter and kidney-exchange works cited in Section 12"
+    },
+    {
+     "date": "2026-12-10",
+     "corpus": "arXiv API (all fields)",
+     "query": "\"unpaired kidney\"; kidney AND chain AND waiting"
+    },
+    {
+     "date": "2026-12-10",
+     "corpus": "Semantic Scholar citing-paper titles",
+     "query": "all 22 papers indexed as citing Akbarpour, Combe, He, Hiller, Shimer and Tercieux (Unpaired kidney exchange)"
+    }
+   ],
+   "closestPriorWork": "Vasicek 1977; Shanthikumar and Sumita 1987; Li 1996 (orderings of service disciplines); Delorme et al. 2021 (instances)",
+   "verdict": "partially-known-cited",
+   "verdictNote": "classical orderings credited; the selection identity for matched means and the replay are the contribution; no priority claim"
+  }
+ ],
+ "sourcesReadInFull": [
+  {
+   "citation": "Akbarpour, Combe, He, Hiller, Shimer and Tercieux (2025), Unpaired kidney exchange: Overcoming double coincidence of wants without money, Review of Economic Studies 92(4)",
+   "usedFor": "model, mechanisms, Theorem 2.10 and the conjecture",
+   "readWhat": "full manuscript text, including Section 2 and the sentence after Theorem 2.10",
+   "evidenceLocator": "https://doi.org/10.1093/restud/rdae081",
+   "date": "2026-12-10"
+  },
+  {
+   "citation": "Ashlagi, Burq, Jaillet and Manshadi (2019), On matching and thickness in heterogeneous dynamic markets, Operations Research 67(4)",
+   "usedFor": "Chain mechanism, Proposition 1, heuristic for u < 1, open problem",
+   "readWhat": "published text, Sections 3.2.1 and 4.3 and Figure 4",
+   "evidenceLocator": "https://doi.org/10.1287/opre.2018.1826",
+   "date": "2026-12-10"
+  },
+  {
+   "citation": "NHS Blood and Transplant (2026), Living donor kidney transplantation, POL274/12",
+   "usedFor": "programme context in Section 11 only",
+   "readWhat": "Section 2.1.1",
+   "evidenceLocator": "https://nhsbtdbe.blob.core.windows.net/umbraco-assets-corp/38589/pol274.pdf",
+   "date": "2026-12-10"
+  }
+ ],
+ "limitationTriage": [
+  {
+   "limitation": "Single crossing for u < 1",
+   "closingQuestion": "Does the Chain-Unpaired survival difference change sign at most once for every u < 1?",
+   "triedOrSearched": "persistence near u = 1 proved (Proposition 7.8); numerical search of 1,336 settings",
+   "estimatedCost": "research problem",
+   "decision": "OPEN",
+   "cheap": false,
+   "reasonOpen": "Chain coefficients lose their product form; stated in the abstract and Section 13"
+  },
+  {
+   "limitation": "Different priority rules across mechanisms",
+   "closingQuestion": "Does the classification extend to mixed within-type rules?",
+   "triedOrSearched": "limiting crossing of Section 6 only",
+   "estimatedCost": "research problem",
+   "decision": "OPEN",
+   "cheap": false,
+   "reasonOpen": "listed in Section 13"
+  },
+  {
+   "limitation": "Fixed graphs and batching for Chain",
+   "closingQuestion": "Do the reporting effects survive for Chain on fixed graphs and with quarterly batched optimisation?",
+   "triedOrSearched": "Unpaired replay on 4,480 synthetic graphs",
+   "estimatedCost": "weeks",
+   "decision": "OPEN",
+   "cheap": false,
+   "reasonOpen": "listed in Section 13"
+  },
+  {
+   "limitation": "Time-dependent and dependent withdrawals",
+   "closingQuestion": "Does Theorem 8.2 extend beyond constant independent withdrawal rates?",
+   "triedOrSearched": "constant independent rates only",
+   "estimatedCost": "research problem",
+   "decision": "OPEN",
+   "cheap": false,
+   "reasonOpen": "listed in Section 13"
+  }
+ ],
+ "extensionScout": {
+  "by": "internal AI-assisted review (five-role review, verification re-review, two proof audits, lead)",
+  "date": "2026-12-10",
+  "proposals": [
+   "single crossing for u < 1",
+   "frequency of the necessary extra bridge",
+   "size of the reversal at realistic p"
+  ],
+  "actions": [
+   "persistence near u = 1 proved (Proposition 7.8); numerical search reported as evidence; general case stated as open",
+   "Corollary 7.4 proved and checked numerically",
+   "Remark 7.6 computed and checked independently"
+  ]
+ }
+}

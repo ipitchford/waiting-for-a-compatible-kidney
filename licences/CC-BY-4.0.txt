@@ -1,0 +1,13 @@
+Creative Commons Attribution 4.0 International (CC BY 4.0)
+
+The adapted graph data in code/graphcheck/ are licensed under CC BY 4.0.
+Full legal code: https://creativecommons.org/licenses/by/4.0/legalcode
+Human-readable summary: https://creativecommons.org/licenses/by/4.0/
+
+Attribution: Delorme, M., Garcia, S., Gondzio, J., Kalcsics, J., Manlove, D.,
+Pettersson, W. and Trimble, J. (2021). Improved instance generation for kidney
+exchange programmes [Data collection]. University of Glasgow.
+https://doi.org/10.5525/gla.researchdata.1213
+
+Changes were made: fields removed and projected; arrival streams simulated.
+No endorsement by the licensor is implied.
